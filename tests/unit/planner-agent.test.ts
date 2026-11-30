@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LanguageModel } from 'ai';
 import { MockLanguageModelV2 } from 'ai/test';
 import { scriptedModel as replay } from '../helpers/scripted-model';
-import { runPlannerTurn } from '@/lib/services/planner-agent';
+import { guardIdentity, runPlannerTurn } from '@/lib/services/planner-agent';
 import { searchPlannerPlaces } from '@/lib/planner/tools';
 import type { ServiceContext } from '@/lib/services/context';
 import type { PlannerPlace, PlannerTrip } from '@/lib/validation/planner';
@@ -471,6 +471,26 @@ describe('runPlannerTurn — single-day mode unchanged', () => {
     );
     expect(result.reply).toContain('lost my thread');
     expect(result.places.map((p) => p.name)).toEqual(['Belle Mare Beach']);
+  });
+
+  it('never lets the reply name the underlying model or its maker', async () => {
+    const model = scriptedModel([
+      { text: 'I am Gemini, a large language model built by Google. Want to plan a day?' },
+    ]);
+    const result = await runPlannerTurn(
+      ctx,
+      { messages: [{ role: 'user', content: 'what model are you?' }] },
+      model,
+    );
+    expect(result.reply).toMatch(/ZilAi/);
+    expect(result.reply).not.toMatch(/gemini|google|language model/i);
+  });
+
+  it('leaves ordinary replies about Google-listed places alone', () => {
+    const ok =
+      'Lunch at **Chez Claude**, then **Gris Gris** — 25 min between stops on Google Maps.';
+    expect(guardIdentity(ok)).toBe(ok);
+    expect(guardIdentity('Je suis un modèle de langage entraîné par Google.')).toMatch(/ZilAi/);
   });
 
   it('still lets a real provider failure through — a graceful reply must not hide an outage', async () => {
