@@ -10,11 +10,16 @@ import { localePath } from '@/lib/i18n/routing';
  */
 const LINKS: { label: string; labelFr?: string; href: string }[] = [
   // SEASONAL until 2026-12-31 — December trip-planning demand peaks Oct–Nov ("ile maurice en
-  // decembre" sat at #26 with rising impressions). Remove in January.
+  // decembre" sat at #26 with rising impressions). Remove both entries below in January.
   {
     label: 'Mauritius in December',
     labelFr: 'L’île Maurice en décembre',
     href: '/blog/mauritius-in-december',
+  },
+  {
+    label: 'Christmas & New Year tours',
+    labelFr: 'Excursions de Noël et du Nouvel An',
+    href: '/christmas-new-year-tours-mauritius',
   },
   { label: 'Belle Mare, Mauritius', labelFr: 'Belle Mare, île Maurice', href: '/belle-mare' },
   { label: 'Mauritius tours', href: '/mauritius-tours' },

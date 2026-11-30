@@ -163,7 +163,7 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
         {
           heading: 'What to book in December, with prices',
           paragraphs: [
-            'Warm, calm mornings make December a month for the water. These are our most-booked trips, with prices from our live booking pages in October 2026:',
+            'Warm, calm mornings make December a month for the water. Over Christmas and New Year, see our [festive-season tours](/christmas-new-year-tours-mauritius). These are our most-booked trips, with prices from our live booking pages in October 2026:',
             '**Île aux Cerfs by catamaran:** about 7 hours with the waterfall, snorkelling and a barbecue lunch on board, [from €55 per person](/activities/catamaran-cruise-ile-aux-cerfs). Prefer the boat to yourselves? Read [private vs shared catamaran](/blog/private-vs-shared-catamaran-mauritius).',
             '**The 5-island day on the east coast:** a speedboat from Trou d’Eau Douce to the waterfall, the coral gardens and five islands, with a barbecue lunch on Île aux Cerfs, [from €80 per person](/activities/the-blue-cruise-ile-aux-cerfs-5-islands-visit).',
             '**Swimming with dolphins:** an early-morning trip into Tamarin Bay on the calm west coast, [from €45 per person](/activities/swimming-with-dolphins). The full day with Crystal Rock and a barbecue lunch on Île aux Bénitiers is [from €75](/activities/swimming-with-dolphins-benitier-island-speedboat-all-inclusive).',
@@ -376,7 +376,7 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
         {
           heading: 'Ideas for the festive fortnight, with prices',
           paragraphs: [
-            'These trips suit the festive fortnight well. Prices are from our live booking pages in October 2026:',
+            'These trips suit the festive fortnight well, and you can compare them all with live dates on our [Christmas and New Year tours](/christmas-new-year-tours-mauritius) page. Prices are from our live booking pages in October 2026:',
             '**A day on the lagoon:** the [Île aux Cerfs catamaran](/activities/catamaran-cruise-ile-aux-cerfs), about 7 hours with the waterfall, snorkelling and a barbecue lunch on board, from €55 per person.',
             '**A family day out:** [Casela World of Adventures](/activities/casela-world-of-adventures) on the west coast, with safaris, zip lines and animals, from €32.',
             '**An evening for two:** the [sunset catamaran](/activities/catamaran-sunset-cruise) from Grand Baie, two hours on the water with a cocktail, from €65 per person.',
@@ -881,7 +881,7 @@ export const HANDWRITTEN_POSTS_FR: Record<string, PostTranslation> = {
       {
         heading: 'Que réserver en décembre, avec les prix',
         paragraphs: [
-          'Les matinées chaudes et calmes font de décembre un mois pour la mer. Voici nos sorties les plus réservées, aux prix affichés sur nos pages de réservation en octobre 2026 :',
+          'Les matinées chaudes et calmes font de décembre un mois pour la mer. Pour Noël et le Nouvel An, voyez nos [excursions des fêtes](/fr/christmas-new-year-tours-mauritius). Voici nos sorties les plus réservées, aux prix affichés sur nos pages de réservation en octobre 2026 :',
           '**L’île aux Cerfs en catamaran :** environ 7 heures avec la cascade, le snorkeling et un déjeuner barbecue à bord, [à partir de 55 € par personne](/fr/activities/catamaran-cruise-ile-aux-cerfs). Vous préférez le bateau pour vous seuls ? Lisez [catamaran privé ou partagé](/fr/blog/private-vs-shared-catamaran-mauritius).',
           '**La journée des 5 îles sur la côte est :** en bateau rapide depuis Trou d’Eau Douce, la cascade, les jardins de corail et cinq îles, avec un déjeuner barbecue à l’île aux Cerfs, [à partir de 80 € par personne](/fr/activities/the-blue-cruise-ile-aux-cerfs-5-islands-visit).',
           '**Nager avec les dauphins :** une sortie tôt le matin dans la baie de Tamarin, sur la côte ouest abritée, [à partir de 45 € par personne](/fr/activities/swimming-with-dolphins). La journée complète avec Crystal Rock et un déjeuner barbecue à l’île aux Bénitiers est [à partir de 75 €](/fr/activities/swimming-with-dolphins-benitier-island-speedboat-all-inclusive).',
@@ -1073,7 +1073,7 @@ export const HANDWRITTEN_POSTS_FR: Record<string, PostTranslation> = {
       {
         heading: 'Idées pour la quinzaine des fêtes, avec les prix',
         paragraphs: [
-          'Ces sorties conviennent bien à la période des fêtes. Les prix sont ceux de nos pages de réservation en octobre 2026 :',
+          'Ces sorties conviennent bien à la période des fêtes, et vous pouvez toutes les comparer avec leurs dates en direct sur notre page [excursions de Noël et du Nouvel An](/fr/christmas-new-year-tours-mauritius). Les prix sont ceux de nos pages de réservation en octobre 2026 :',
           '**Une journée sur le lagon :** le [catamaran pour l’île aux Cerfs](/fr/activities/catamaran-cruise-ile-aux-cerfs), environ 7 heures avec la cascade, le snorkeling et un déjeuner barbecue à bord, à partir de 55 € par personne.',
           '**Une journée en famille :** [Casela World of Adventures](/fr/activities/casela-world-of-adventures) sur la côte ouest, avec safaris, tyroliennes et animaux, à partir de 32 €.',
           '**Une soirée à deux :** le [catamaran au coucher du soleil](/fr/activities/catamaran-sunset-cruise) au départ de Grand Baie, deux heures sur l’eau avec un cocktail, à partir de 65 € par personne.',

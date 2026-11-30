@@ -101,6 +101,11 @@ export const PAGE_META_FR: Record<string, FrenchMeta> = {
     description:
       'Nagez avec les dauphins sauvages à l’île Maurice : sortie matinale en petit bateau dans les baies de Tamarin et Rivière Noire. Réservation directe.',
   },
+  '/christmas-new-year-tours-mauritius': {
+    title: 'Excursions Noël et Nouvel An à l’île Maurice 2026',
+    description:
+      'Excursions de Noël et du Nouvel An à l’île Maurice en direct : catamaran, dauphins, coucher de soleil et bateaux privés pour la quinzaine des fêtes.',
+  },
   '/belle-mare-tours': {
     title: 'Belle Mare Tours : tour-opérateur agréé à l’île Maurice',
     description:

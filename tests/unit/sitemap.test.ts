@@ -31,6 +31,7 @@ describe('sitemap', () => {
     expect(urls.some((u) => u.endsWith('/mauritius-tours'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/mauritius-catamaran-cruise'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/dolphin-swim-mauritius'))).toBe(true);
+    expect(urls.some((u) => u.endsWith('/fr/christmas-new-year-tours-mauritius'))).toBe(true);
   });
 
   it('drops the redirected singular /airport-transfer (kept only the /airport-transfers hub)', async () => {

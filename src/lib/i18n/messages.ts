@@ -2456,6 +2456,28 @@ export const fr: Record<string, string> = {
   'Set sail with Belle Mare Tours': 'Prenez le large avec Belle Mare Tours',
   'See all catamaran cruises': 'Voir toutes les croisières en catamaran',
 
+  // app/(site)/christmas-new-year-tours-mauritius/page.tsx (seasonal, December 2026)
+  'Christmas & New Year': 'Noël et Nouvel An',
+  'Christmas & New Year tours in Mauritius': 'Excursions de Noël et du Nouvel An à l’île Maurice',
+  'Spend the festive season on a warm lagoon: catamaran days, dolphin mornings, sunset sails and private boats, booked direct with a local operator.':
+    'Passez les fêtes sur un lagon chaud : journées en catamaran, matinées avec les dauphins, croisières au coucher du soleil et bateaux privés, réservés en direct avec un opérateur local.',
+  'A summer Christmas on the lagoon': 'Un Noël d’été sur le lagon',
+  'The festive dates at a glance': 'Les dates des fêtes en un coup d’œil',
+  'Festive-season favourites': 'Les sorties préférées des fêtes',
+  'Live dates and prices — tap a trip to pick your day and book online.':
+    'Dates et prix en direct — touchez une sortie pour choisir votre jour et réserver en ligne.',
+  'A trip for every kind of festive holiday': 'Une sortie pour chaque façon de passer les fêtes',
+  'Private trips & festive treats': 'Sorties privées et cadeaux de fête',
+  'Your own boat for the family, or a flight to remember — the whole day is yours.':
+    'Votre propre bateau pour la famille, ou un vol inoubliable — la journée est à vous.',
+  'Book early for 20 December – 3 January': 'Réservez tôt pour le 20 décembre – 3 janvier',
+  'Plan the rest of your festive trip': 'Organisez le reste de votre séjour des fêtes',
+  'Christmas and New Year guide': 'Guide de Noël et du Nouvel An',
+  'Mauritius in December': 'L’île Maurice en décembre',
+  'Mauritius in January': 'L’île Maurice en janvier',
+  'Christmas & New Year tours FAQ': 'FAQ excursions de Noël et du Nouvel An',
+  'Book your festive days direct': 'Réservez vos journées de fête en direct',
+
   // Task 10 batch B — app/(site)/mauritius-tours/page.tsx
   'Mauritius tours': 'Excursions à Maurice',
   'Mauritius tours & day trips': 'Excursions et sorties à la journée à Maurice',

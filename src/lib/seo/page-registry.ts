@@ -98,6 +98,13 @@ export const SEO_PAGES: SeoPage[] = [
       'Swim with wild dolphins off Tamarin Bay with a licensed local operator — early-morning speedboat trips with hotel pickup.',
   },
   {
+    path: '/christmas-new-year-tours-mauritius',
+    label: 'Christmas & New Year tours (seasonal)',
+    defaultTitle: 'Christmas & New Year Tours Mauritius 2026 | Belle Mare Tours',
+    defaultDescription:
+      'Christmas and New Year tours in Mauritius, booked direct: catamaran days, dolphins, sunset sails and private boats for the festive fortnight.',
+  },
+  {
     path: '/attractions',
     label: 'Attractions (things to do)',
     defaultTitle: 'Things to Do in Mauritius: Top Attractions & Places to Visit',
