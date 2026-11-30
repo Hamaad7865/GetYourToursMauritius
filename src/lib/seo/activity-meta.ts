@@ -1,3 +1,4 @@
+import { reviewStats } from '@/lib/content/reviews';
 import type { Locale } from '@/lib/i18n/config';
 import type { TourDetail } from '@/lib/validation/tours';
 import { SITE } from './site';
@@ -144,13 +145,34 @@ export function activityPriceLine(tour: MetaTour, locale: Locale = 'en'): string
 }
 
 /**
+ * Review proof as plain snippet TEXT (owner, 30 Nov 2026: "we're getting many reviews, how do we get
+ * clicks"). 33 of 44 tours had no on-site rating, so their results showed no stars at all.
+ *
+ * Deliberately text, never markup: Google's review-snippet rules forbid putting ratings gathered
+ * on another site into `aggregateRating`, so the Tripadvisor figure must never reach `productJsonLd`.
+ * It is the OPERATOR's rating, not this tour's, so the wording says "Our". The count is rounded
+ * DOWN to the nearest 50 ("950+" from 959), so the claim stays true as reviews come in and the
+ * snapshot in `_reviews.gen.ts` ages. Below 50 reviews there is no "+" claim worth making.
+ */
+export function reviewProofLine(locale: Locale = 'en'): string {
+  const { rating, count } = reviewStats.tripadvisor;
+  const floor = Math.floor(count / 50) * 50;
+  if (floor < 50 || !(rating > 0)) return '';
+  const score = locale === 'fr' ? String(rating).replace('.', ',') : String(rating);
+  return locale === 'fr'
+    ? `Notre note Tripadvisor : ${score}/5 (${floor}+ avis).`
+    : `Our Tripadvisor rating: ${score}/5 (${floor}+ reviews).`;
+}
+
+/**
  * The booking line goes FIRST: most tour summaries are one long sentence, and putting the price after
- * it meant the price was the part dropped to fit the snippet. The summary then fills what is left.
+ * it meant the price was the part dropped to fit the snippet. The review proof comes next, and the
+ * summary fills what is left (it is the part that may end in "…", which reads naturally at the end).
  */
 export function activityMetaDescription(tour: MetaTour, locale: Locale = 'en'): string {
   if (tour.seoDescription?.trim()) return tour.seoDescription.trim();
   const lead = clean(tour.summary ?? tour.description ?? SITE.description);
-  const line = activityPriceLine(tour, locale);
+  const line = [activityPriceLine(tour, locale), reviewProofLine(locale)].filter(Boolean).join(' ');
   if (!line) return fitSnippet(lead);
   return `${line} ${fitSnippet(lead, SNIPPET_MAX - line.length - 1)}`;
 }

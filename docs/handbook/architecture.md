@@ -352,7 +352,11 @@ A recurring waste of effort: hardcoding something the owner can already edit.
   `buildSeoPageGroups()` (`src/lib/seo/page-groups.ts`).
 - **A tour's own title & description** — the "Search appearance" panel in `/admin/activities`
   (writes `activities.seo_title` / `seo_description`). Tours are deliberately **not** in `/admin/seo`
-  — two editors for one page would silently overwrite each other.
+  — two editors for one page would silently overwrite each other. With no description set, the
+  built one (`activityMetaDescription`, `src/lib/seo/activity-meta.ts`) is: from-price + pickup, then
+  the operator's Tripadvisor proof ("Our Tripadvisor rating: 4.8/5 (950+ reviews)", from
+  `_reviews.gen.ts`, count rounded down to 50), then the summary. That figure is snippet **text
+  only** — never put it in `aggregateRating` (Google forbids ratings gathered on another site).
 - **Blog posts** — `/admin/blog` (DB posts override the code-generated seed posts by slug)
 - **Redirects** — `/admin/redirects`
 
