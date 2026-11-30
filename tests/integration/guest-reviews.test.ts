@@ -187,6 +187,117 @@ describe('guest review requests: token submission + moderation', () => {
   });
 });
 
+// 20261130120000_guest_review_star_only: the comment is optional. A star-only review is stored as
+// body '' (never NULL, so string-typed readers keep working) and mirrors into reviews.text as NULL.
+describe('star-only guest reviews (comment optional)', () => {
+  let db: TestDb;
+  let activityId: string;
+  let n = 0;
+
+  async function invite(): Promise<string> {
+    await db.asOwner();
+    n += 1;
+    const bookingId = (
+      await db.pg.query<{ id: string }>(
+        `insert into bookings (ref, status, customer_name, customer_email, total_minor, currency)
+         values ($1, 'confirmed', 'Star Guest', 'star@example.com', 5000, 'EUR') returning id`,
+        [`BMT-SO-${n}`],
+      )
+    ).rows[0]!.id;
+    const token = `star-only-token-${n}`;
+    await db.pg.query(
+      `insert into review_invites (booking_id, activity_id, token) values ($1, $2, $3)`,
+      [bookingId, activityId, token],
+    );
+    await db.as(null);
+    return token;
+  }
+
+  beforeAll(async () => {
+    db = await createTestDb();
+    await db.asOwner();
+    await db.pg.query(
+      `insert into operators (name, slug) values ('Belle Mare Tours', 'belle-mare-tours')`,
+    );
+    const operatorId = (await db.pg.query<{ id: string }>(`select id from operators limit 1`))
+      .rows[0]!.id;
+    await db.pg.query(`insert into auth.users (id) values ($1)`, [STAFF]);
+    await db.pg.query(`insert into profiles (id, role) values ($1, 'staff')`, [STAFF]);
+    activityId = (
+      await db.pg.query<{ id: string }>(
+        `insert into activities (operator_id, slug, type, title, category, status, pricing_mode)
+         values ($1, 'star-only-tour', 'activity', 'Star Only Tour', 'Sightseeing tours', 'published', 'per_person')
+         returning id`,
+        [operatorId],
+      )
+    ).rows[0]!.id;
+  });
+
+  afterAll(async () => {
+    await db.close();
+  });
+
+  it('accepts a rating with no comment, or a blank one, and stores body as an empty string', async () => {
+    const a = await call<{ id: string }>(db, 'api_submit_guest_review', {
+      token: await invite(),
+      rating: 4,
+      name: 'No Words',
+    });
+    const b = await call<{ id: string }>(db, 'api_submit_guest_review', {
+      token: await invite(),
+      rating: 5,
+      name: 'Blank Words',
+      body: '   ',
+    });
+    await db.asOwner();
+    const rows = await db.pg.query<{ body: string | null }>(
+      `select body from guest_reviews where id in ($1, $2)`,
+      [a.id, b.id],
+    );
+    expect(rows.rows.map((r) => r.body)).toEqual(['', '']);
+  });
+
+  it('still rejects a comment shorter than 5 characters, without using up the token', async () => {
+    const token = await invite();
+    await expect(
+      call(db, 'api_submit_guest_review', { token, rating: 3, name: 'Short', body: 'ok' }),
+    ).rejects.toThrow('invalid_request');
+    await db.asOwner();
+    await expect(
+      db.pg.query(
+        `insert into guest_reviews (booking_id, activity_id, customer_name, rating, body)
+         select booking_id, activity_id, 'Direct', 3, 'abc' from review_invites where token = $1`,
+        [token],
+      ),
+    ).rejects.toThrow('guest_reviews_body_check');
+    const used = await db.pg.query<{ used_at: string | null }>(
+      `select used_at from review_invites where token = $1`,
+      [token],
+    );
+    expect(used.rows[0]!.used_at).toBeNull();
+  });
+
+  it('approving a star-only review mirrors text as NULL and counts the rating', async () => {
+    await db.asOwner();
+    const row = await db.pg.query<{ id: string }>(
+      `select id from guest_reviews where body = '' and rating = 4 limit 1`,
+    );
+    await db.as({ sub: STAFF, role: 'authenticated' });
+    await call(db, 'api_moderate_guest_review', { id: row.rows[0]!.id, action: 'approve' });
+    await db.asOwner();
+    const mirrored = await db.pg.query<{ text: string | null; rating: number }>(
+      `select text, rating from reviews where activity_id = $1`,
+      [activityId],
+    );
+    expect(mirrored.rows).toEqual([{ text: null, rating: 4 }]);
+    const activity = await db.pg.query<{ rating_count: number }>(
+      `select rating_count from activities where id = $1`,
+      [activityId],
+    );
+    expect(activity.rows[0]!.rating_count).toBe(1);
+  });
+});
+
 describe('api_enqueue_review_invites: the Mauritius-anchored eligibility boundary', () => {
   let db: TestDb;
   let activityId: string;

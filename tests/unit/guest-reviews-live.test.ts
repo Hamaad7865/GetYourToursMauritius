@@ -4,6 +4,7 @@ import {
   mergeFeaturedReviews,
   type DbApprovedReview,
 } from '@/lib/content/guest-reviews-live';
+import { submitGuestReviewInputSchema } from '@/lib/validation/reviews';
 import type { ReviewStats, FeaturedReview } from '@/lib/content/reviews';
 
 const SEED_STATS: ReviewStats = {
@@ -61,5 +62,27 @@ describe('mergeFeaturedReviews', () => {
     expect(merged[0]!.author).toBe('New Guest');
     expect(merged[0]!.source).toBe('Verified Guest');
     expect(merged[1]!.author).toBe('Seed Author');
+  });
+
+  it('lists only reviews with words; star-only ones still count in the stats', () => {
+    const db: DbApprovedReview[] = [
+      { rating: 5, body: '', customerName: 'Stars Only', submittedAt: '2026-12-01T00:00:00Z' },
+      { rating: 4, body: 'Lovely day', customerName: 'Wordy', submittedAt: '2026-12-01T00:00:00Z' },
+    ];
+    const merged = mergeFeaturedReviews([], db);
+    expect(merged.map((r) => r.author)).toEqual(['Wordy']);
+    expect(mergeReviewStats(SEED_STATS, db).total).toBe(SEED_STATS.total + 2);
+  });
+});
+
+describe('submitGuestReviewInputSchema', () => {
+  const base = { token: 't', rating: 5, name: 'Alex' };
+  it('makes the comment optional but still needs 5+ characters when given', () => {
+    expect(submitGuestReviewInputSchema.parse(base).body).toBe('');
+    expect(submitGuestReviewInputSchema.parse({ ...base, body: '   ' }).body).toBe('');
+    expect(submitGuestReviewInputSchema.parse({ ...base, body: ' Great day ' }).body).toBe(
+      'Great day',
+    );
+    expect(submitGuestReviewInputSchema.safeParse({ ...base, body: 'ok' }).success).toBe(false);
   });
 });

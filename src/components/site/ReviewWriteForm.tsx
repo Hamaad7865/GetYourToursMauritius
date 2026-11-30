@@ -42,8 +42,10 @@ export function ReviewWriteForm({
       setError(t('Pick a star rating.'));
       return;
     }
-    if (body.trim().length < 5) {
-      setError(t('A few words about your trip helps other travellers.'));
+    // The comment is optional (stars-only reviews, 20261130120000); if given it needs 5+ characters.
+    const words = body.trim().length;
+    if (words > 0 && words < 5) {
+      setError(t('Add a few more words, or leave the comment empty.'));
       return;
     }
     setSubmitting(true);
@@ -126,7 +128,7 @@ export function ReviewWriteForm({
       </div>
       {initialRating > 0 && (
         <p className="mt-2 text-sm text-ink/70">
-          {t('Your star rating is filled in. Add a few words, then submit your review.')}
+          {t('Your star rating is filled in. Add your name and submit; a comment is optional.')}
         </p>
       )}
       <label className="mt-4 block text-sm font-bold text-ink" htmlFor="review-name">
@@ -141,19 +143,22 @@ export function ReviewWriteForm({
         className="mt-1 w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm outline-none focus:border-teal"
       />
       <label className="mt-4 block text-sm font-bold text-ink" htmlFor="review-body">
-        {t('Your review')}
+        {t('Your review')} <span className="font-normal text-ink/60">{t('(optional)')}</span>
       </label>
       <textarea
         id="review-body"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        required
-        minLength={5}
+        placeholder={t('What did you enjoy? Anything we could do better?')}
         maxLength={2000}
         rows={5}
         className="mt-1 w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm outline-none focus:border-teal"
       />
-      {error && <p className="mt-3 text-sm text-coral">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-coral-dark">
+          {error}
+        </p>
+      )}
       <button
         type="submit"
         disabled={submitting}

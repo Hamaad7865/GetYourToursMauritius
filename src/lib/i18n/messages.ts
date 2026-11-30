@@ -2141,14 +2141,17 @@ export const fr: Record<string, string> = {
   'Pick a star rating.': 'Choisissez une note en étoiles.',
   // One-tap star rating (review email → form pre-selected), 30 Nov 2026
   'Your rating': 'Votre note',
-  'Your star rating is filled in. Add a few words, then submit your review.':
-    'Votre note est déjà choisie. Ajoutez quelques mots, puis envoyez votre avis.',
+  'Your star rating is filled in. Add your name and submit; a comment is optional.':
+    'Votre note est déjà choisie. Ajoutez votre nom et envoyez ; le commentaire est facultatif.',
+  'Add a few more words, or leave the comment empty.':
+    'Ajoutez quelques mots de plus, ou laissez le commentaire vide.',
+  '(optional)': '(facultatif)',
+  'What did you enjoy? Anything we could do better?':
+    'Qu’avez-vous aimé ? Que pourrions-nous améliorer ?',
   'Tap a star to rate your trip': 'Touchez une étoile pour noter votre sortie',
   Poor: 'Décevant',
   Excellent: 'Excellent',
   'Or choose where to write your review:': 'Ou choisissez où écrire votre avis :',
-  'A few words about your trip helps other travellers.':
-    'Quelques mots sur votre voyage aident les autres voyageurs.',
   'Could not submit your review.': 'Impossible d’envoyer votre avis.',
   'Could not submit your review — please try again.':
     'Impossible d’envoyer votre avis — veuillez réessayer.',

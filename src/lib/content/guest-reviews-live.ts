@@ -42,17 +42,21 @@ export function mergeFeaturedReviews(
   seed: FeaturedReview[],
   db: DbApprovedReview[],
 ): FeaturedReview[] {
-  const mapped: FeaturedReview[] = db.map((r, i) => ({
-    id: `guest-${i}`,
-    source: 'Verified Guest',
-    rating: r.rating,
-    title: null,
-    text: r.body,
-    author: r.customerName,
-    authorLocation: null,
-    date: r.submittedAt.slice(0, 10),
-    url: null,
-  }));
+  // Star-only reviews (body '') count in the stats above but are not listed: a quote card (and its
+  // Review JSON-LD) with no words says nothing.
+  const mapped: FeaturedReview[] = db
+    .filter((r) => r.body.trim() !== '')
+    .map((r, i) => ({
+      id: `guest-${i}`,
+      source: 'Verified Guest',
+      rating: r.rating,
+      title: null,
+      text: r.body,
+      author: r.customerName,
+      authorLocation: null,
+      date: r.submittedAt.slice(0, 10),
+      url: null,
+    }));
   return [...mapped, ...seed];
 }
 

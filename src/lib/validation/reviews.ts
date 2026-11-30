@@ -26,7 +26,15 @@ export const submitGuestReviewInputSchema = z
     token: z.string().min(1),
     rating: z.number().int().min(1).max(5),
     name: z.string().trim().min(1).max(120),
-    body: z.string().trim().min(5).max(2000),
+    // '' = stars only (20261130120000). A comment, when given, needs 5+ characters.
+    body: z
+      .string()
+      .trim()
+      .max(2000)
+      .refine((b) => b === '' || b.length >= 5, {
+        message: 'A comment needs at least 5 characters, or leave it empty.',
+      })
+      .default(''),
   })
   .strict();
 export type SubmitGuestReviewInput = z.infer<typeof submitGuestReviewInputSchema>;

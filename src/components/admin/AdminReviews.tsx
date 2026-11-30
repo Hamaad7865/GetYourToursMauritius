@@ -165,7 +165,11 @@ export function AdminReviews() {
                     {r.status}
                   </span>
                 </div>
-                <p className="mt-2 text-sm text-ink/80">{r.body}</p>
+                {r.body ? (
+                  <p className="mt-2 text-sm text-ink/80">{r.body}</p>
+                ) : (
+                  <p className="mt-2 text-sm italic text-ink-muted">Rating only, no comment</p>
+                )}
                 {r.status === 'pending' && (
                   <div className="mt-3 flex gap-2">
                     <button

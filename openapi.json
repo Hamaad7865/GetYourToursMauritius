@@ -1914,15 +1914,14 @@
                   },
                   "body": {
                     "type": "string",
-                    "minLength": 5,
-                    "maxLength": 2000
+                    "maxLength": 2000,
+                    "default": ""
                   }
                 },
                 "required": [
                   "token",
                   "rating",
-                  "name",
-                  "body"
+                  "name"
                 ],
                 "additionalProperties": false
               }
