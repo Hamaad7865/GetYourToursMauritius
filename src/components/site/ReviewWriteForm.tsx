@@ -14,6 +14,7 @@ export function ReviewWriteForm({
   token,
   activityTitle,
   tripDate,
+  initialRating = 0,
   googleReviewUrl,
 }: {
   token: string;
@@ -21,11 +22,14 @@ export function ReviewWriteForm({
   /** ISO trip start date/time, or null when the booking's occurrence couldn't be resolved — disambiguates
    *  review links for a guest with multiple bookings of the same activity on different dates. */
   tripDate: string | null;
+  /** The star tapped in the review email (1–5), or 0. Pre-selects only; nothing is sent until submit. */
+  initialRating?: number;
   googleReviewUrl: string;
 }) {
   const { language } = usePreferences();
   const t = useT();
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(initialRating);
+  const [hover, setHover] = useState(0);
   const [name, setName] = useState('');
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -93,23 +97,38 @@ export function ReviewWriteForm({
         {t('Reviewing:')} {activityTitle}
         {when ? `, ${when}` : ''}
       </h2>
-      <div className="mt-4 flex gap-1">
+      <p id="review-rating-label" className="mt-4 text-sm font-bold text-ink">
+        {t('Your rating')}
+      </p>
+      <div
+        role="group"
+        aria-labelledby="review-rating-label"
+        className="mt-1 flex gap-0.5"
+        onMouseLeave={() => setHover(0)}
+      >
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             type="button"
             onClick={() => setRating(n)}
+            onMouseEnter={() => setHover(n)}
             aria-label={t('{n} out of 5 stars', { n })}
-            className="p-0.5"
+            aria-pressed={n === rating}
+            className="rounded-lg p-1 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal motion-safe:hover:scale-110"
           >
             <IconStar
-              width={28}
-              height={28}
-              className={n <= rating ? 'text-gold-light' : 'text-ink/15'}
+              width={32}
+              height={32}
+              className={n <= (hover || rating) ? 'text-gold-light' : 'text-ink/15'}
             />
           </button>
         ))}
       </div>
+      {initialRating > 0 && (
+        <p className="mt-2 text-sm text-ink/70">
+          {t('Your star rating is filled in. Add a few words, then submit your review.')}
+        </p>
+      )}
       <label className="mt-4 block text-sm font-bold text-ink" htmlFor="review-name">
         {t('Your name')}
       </label>

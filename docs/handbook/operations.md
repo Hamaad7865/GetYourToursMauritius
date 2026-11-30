@@ -276,6 +276,11 @@ review requests go out. Check it the same way as in
 One more thing worth knowing: **every submitted review sits in the Reviews queue until you approve
 it** — nothing a customer writes appears on the site automatically, by design.
 
+The email opens with five tappable stars (since 30 Nov 2026). A tap opens the review form with that
+rating already chosen; **nothing is saved until the guest adds a few words and submits**, because
+mail scanners open every link in an email. Both buttons below the stars, the on-site one and Google,
+go to every guest unchanged whatever they rate (Google forbids steering only happy guests to it).
+
 ## A guest has no pickup address
 
 Some guests book before they know where they'll be staying — they tick **"I don't know yet"** at

@@ -10,9 +10,12 @@ export const runtime = 'edge';
 export default async function ReviewWritePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; rating?: string }>;
 }) {
-  const { token } = await searchParams;
+  const { token, rating } = await searchParams;
+  // The star the guest tapped in the email (`&rating=1..5`). Only pre-selects; nothing is saved
+  // until the form is submitted (mail scanners open every link in a message).
+  const initialRating = rating && /^[1-5]$/.test(rating) ? Number(rating) : 0;
   const [context, t] = await Promise.all([
     token ? getReviewInviteContext(publicServiceContext(await getLocale()), token) : null,
     getT(),
@@ -48,6 +51,7 @@ export default async function ReviewWritePage({
         token={token}
         activityTitle={context.activityTitle}
         tripDate={context.tripDate}
+        initialRating={initialRating}
         googleReviewUrl={SITE.googleReview}
       />
     </InfoPage>

@@ -43,6 +43,46 @@ function button(href: string, label: string): string {
               </table>`;
 }
 
+/** The on-site form link with a star rating already chosen (`&rating=n`). */
+export function starReviewUrl(siteReviewUrl: string, n: number): string {
+  return `${siteReviewUrl}${siteReviewUrl.includes('?') ? '&' : '?'}rating=${n}`;
+}
+
+const STAR = '#F5A623'; // = --color-gold-light, the site's star colour
+
+/**
+ * One-tap rating (30 Nov 2026: 81 invites a month, only 11% used). Five tappable stars, each opening
+ * the on-site form with that rating already chosen. Text glyphs, not images: most mail clients block
+ * images until asked, and a blocked star row would be the one thing the guest can't see.
+ *
+ * A tap only OPENS the form; nothing is recorded until the guest submits it. Mail scanners (Outlook
+ * Safe Links, Gmail) fetch every link in a message, so a GET that saved a rating would file five
+ * ratings per email. The stars sit ABOVE both buttons and never change them: the Google button is the
+ * same for every guest whatever star they might tap (no review gating).
+ */
+function starRow(siteReviewUrl: string, t: (key: string, vars?: Record<string, number>) => string) {
+  const cells = [1, 2, 3, 4, 5]
+    .map(
+      (n) => `
+                  <td align="center" style="padding:0 2px;">
+                    <a href="${escapeHtml(starReviewUrl(siteReviewUrl, n))}" title="${escapeHtml(t('{n} out of 5 stars', { n }))}" aria-label="${escapeHtml(t('{n} out of 5 stars', { n }))}" style="display:block;width:48px;line-height:48px;font-size:40px;color:${STAR};text-decoration:none;">&#9733;</a>
+                  </td>`,
+    )
+    .join('');
+  return `
+              <p style="margin:0 0 6px 0;color:${INK};font-size:15px;font-weight:bold;">${escapeHtml(t('Tap a star to rate your trip'))}</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 4px 0;">
+                <tr>${cells}
+                </tr>
+                <tr>
+                  <td colspan="2" align="left" style="padding:0 4px;color:${MUTED};font-size:11px;">${escapeHtml(t('Poor'))}</td>
+                  <td></td>
+                  <td colspan="2" align="right" style="padding:0 4px;color:${MUTED};font-size:11px;">${escapeHtml(t('Excellent'))}</td>
+                </tr>
+              </table>
+              <p style="margin:16px 0 12px 0;color:${MUTED};font-size:13px;">${escapeHtml(t('Or choose where to write your review:'))}</p>`;
+}
+
 export function renderReviewRequestEmail(input: ReviewRequestInput): RenderedEmail {
   const locale: Locale = isLocale(input.locale) ? input.locale : DEFAULT_LOCALE;
   const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -72,6 +112,7 @@ export function renderReviewRequestEmail(input: ReviewRequestInput): RenderedEma
                   ),
                 )}
               </p>
+              ${starRow(input.siteReviewUrl, t)}
               ${button(input.siteReviewUrl, t('Review us on our site'))}
               ${button(input.googleReviewUrl, t('Review us on Google'))}
               <p style="margin:20px 0 0 0;color:${MUTED};font-size:13px;line-height:1.6;">

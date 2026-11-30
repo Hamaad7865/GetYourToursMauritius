@@ -2139,6 +2139,14 @@ export const fr: Record<string, string> = {
 
   // Task 10 batch A — ReviewWriteForm.tsx
   'Pick a star rating.': 'Choisissez une note en étoiles.',
+  // One-tap star rating (review email → form pre-selected), 30 Nov 2026
+  'Your rating': 'Votre note',
+  'Your star rating is filled in. Add a few words, then submit your review.':
+    'Votre note est déjà choisie. Ajoutez quelques mots, puis envoyez votre avis.',
+  'Tap a star to rate your trip': 'Touchez une étoile pour noter votre sortie',
+  Poor: 'Décevant',
+  Excellent: 'Excellent',
+  'Or choose where to write your review:': 'Ou choisissez où écrire votre avis :',
   'A few words about your trip helps other travellers.':
     'Quelques mots sur votre voyage aident les autres voyageurs.',
   'Could not submit your review.': 'Impossible d’envoyer votre avis.',
