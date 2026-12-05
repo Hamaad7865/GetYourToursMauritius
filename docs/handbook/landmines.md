@@ -536,6 +536,15 @@ a test enforces it). That is why the Grafana exporter is hand-written OTLP/JSON 
 OpenTelemetry SDK — don't "upgrade" it to `@opentelemetry/*` or `@logtape/otel`. Never log through
 `log` from `error-log.ts`, and never log guest personal data: log lines leave for Grafana.
 
+### iPhone Safari rewrites plain-text phone numbers and dates before React hydrates
+
+Safari's data detectors wrap a bare phone number, date, address or email in their own `<a>` before
+hydration, so React finds DOM it never rendered and throws #418 ("server rendered HTML didn't match the
+client"). It was the most frequent error in `error_logs` (Nov 2026): 35 of 37 iPhone hits on the quote
+pages, the only customer pages printing `SITE.phone` as bare text. `app/layout.tsx` now sets
+`formatDetection` to all-false site-wide, so **a number you want tappable must be an explicit
+`tel:` / `mailto:` link** (as every page now does). Don't remove the setting; a test guards it.
+
 ### On Pages, `globalThis` is a Proxy — native methods called "on" it throw `Illegal invocation`
 
 next-on-pages hands every route's code a route-isolation **Proxy** as its `globalThis` (the chunk

@@ -135,7 +135,16 @@ export default async function QuoteBalancePage({
             <a href={`mailto:${SITE.email}`} className="font-medium text-teal hover:text-teal-dark">
               {SITE.email}
             </a>{' '}
-            or {SITE.phone}.
+            or{' '}
+            {/* A real link, as on every other page: a bare number is what iPhone Safari rewrites into
+                its own <a> before hydration (React error #418). */}
+            <a
+              href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
+              className="font-medium text-teal hover:text-teal-dark"
+            >
+              {SITE.phone}
+            </a>
+            .
           </p>
         </div>
       </main>

@@ -44,6 +44,12 @@ export const metadata: Metadata = {
   description:
     'Book Mauritius tours, activities and excursions direct with Belle Mare Tours: catamaran cruises, dolphin swims, island day tours, private sightseeing and airport taxi transfers. Transparent pricing, instant confirmation, no reseller markup.',
   applicationName: 'Belle Mare Tours',
+  // iPhone Safari wraps plain-text phone numbers, dates, addresses and emails in its own <a> BEFORE
+  // React hydrates, so React finds DOM it never rendered and throws hydration error #418 — the most
+  // frequent error in error_logs (Nov 2026), almost all iPhones on the quote pages. Every number we
+  // want tappable is already an explicit `tel:` / `mailto:` link, so the detectors only ever broke
+  // things. Guarded by tests/unit/ios-format-detection.test.ts.
+  formatDetection: { telephone: false, date: false, address: false, email: false },
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
