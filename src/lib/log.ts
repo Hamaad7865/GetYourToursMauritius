@@ -168,6 +168,31 @@ function withExitHookShim<T>(fn: () => T): T {
   }
 }
 
+const LOGTAPE_ROOT = Symbol.for('logtape.rootLogger');
+
+/**
+ * Makes LogTape's root-logger lookup survive next-on-pages' route-isolation Proxy.
+ *
+ * LogTape finds its logger tree with `Symbol.for('logtape.rootLogger') in globalThis`, then stores a
+ * new root with `globalThis[sym] = root` when that is false. The route Proxy has a `set` trap (writes
+ * land in the route's private map) but no `has` trap (`in` answers from the REAL global) — so `in` was
+ * false forever, every getLogger() built a fresh root, and the configured sinks (console + Grafana)
+ * were thrown away: logging went completely silent. Planting the key, value undefined, on the real
+ * global makes `in` true; reads and writes still go through the route's map, so routes stay isolated.
+ * `scope.globalThis` reaches the real global through the Proxy (it is not in the route's map).
+ */
+export function plantLogTapeRootSlot(scope: object = globalThis): void {
+  try {
+    const real = ((scope as { globalThis?: object }).globalThis ?? scope) as Record<
+      symbol,
+      unknown
+    >;
+    if (!(LOGTAPE_ROOT in real)) real[LOGTAPE_ROOT] = undefined;
+  } catch {
+    /* never throw from logging setup */
+  }
+}
+
 /**
  * Logging state lives on a GLOBAL, not in module scope. Webpack gives every edge function TWO copies
  * of this module — one concatenated into the inlined `instrumentation.ts`, one in the route's chunk —
@@ -203,6 +228,7 @@ function ensureConfigured(): boolean {
         })
       : null;
     const AsyncLocalStorageCtor = resolveAsyncLocalStorage();
+    plantLogTapeRootSlot();
     withExitHookShim(() =>
       configureSync({
         reset: true,

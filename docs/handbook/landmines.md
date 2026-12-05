@@ -543,7 +543,11 @@ wrapper's `M` parameter), and its `process` is a bare `{ env }` with no `.on`. A
 `this`, and workerd throws `Illegal invocation`. LogTape's `configureSync` does exactly that for its exit
 hook; it shipped that way on 2026-12-05 and **every OTLP export was silently lost** (the only trace:
 one `logger_config_failed` console line per isolate, visible in `wrangler pages deployment tail`).
-`withExitHookShim()` in `log.ts` lends a no-op `process.on` for the configure call. Local `next dev`,
+`withExitHookShim()` in `log.ts` lends a no-op `process.on` for the configure call. The same Proxy has a
+`set` trap (writes go to a per-route map) but **no `has` trap**, so `sym in globalThis` answers from the
+real global: LogTape's `rootLogger in globalThis` lookup was false forever, every `getLogger()` built a
+fresh root and the configured sinks vanished — logging went totally silent, not even console lines.
+`plantLogTapeRootSlot()` plants the key on the real global. Local `next dev`,
 vitest and a plain `wrangler dev` worker all pass without it — only the real Pages bundle has the Proxy.
 After touching logging, check `{service_name="bellemaretours-web"}` in Grafana within a minute of deploy.
 

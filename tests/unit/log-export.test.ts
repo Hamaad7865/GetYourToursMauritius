@@ -111,6 +111,30 @@ describe('log → OTLP export', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps LogTape’s root logger findable through the next-on-pages route Proxy', async () => {
+    // next-on-pages' route isolation (copied from its _worker.js): writes land in a per-route map
+    // (set trap) but `in` has no trap, so it answers from the real global. LogTape looks its root up
+    // with `sym in globalThis` — false forever without the planted slot, so every getLogger() built a
+    // fresh root and the configured sinks were lost (production 2026-12-05: zero log output).
+    const { plantLogTapeRootSlot } = await import('@/lib/log');
+    const sym = Symbol.for('logtape.rootLogger');
+    const real: Record<string | symbol, unknown> = {};
+    real.globalThis = real;
+    const routeMap = new Map<string | symbol, unknown>();
+    const route = new Proxy(real, {
+      get: (_, k) => (routeMap.has(k) ? routeMap.get(k) : Reflect.get(real, k)),
+      set: (_, k, v) => (routeMap.set(k, v), true),
+    });
+    const lookup = () => (sym in route ? (route[sym] ?? null) : null); // LogTape's getLogger
+
+    route[sym] = 'root-A';
+    expect(lookup()).toBeNull(); // the bug: the stored root is invisible
+
+    plantLogTapeRootSlot(route);
+    expect(lookup()).toBe('root-A');
+    expect(real[sym]).toBeUndefined(); // still isolated per route
+  });
+
   it('sends nothing when no endpoint is configured', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
