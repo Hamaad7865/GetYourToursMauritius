@@ -743,6 +743,103 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
         },
       ],
     },
+    {
+      // Rewritten 2026-12-05 (took over the generated post of the same slug, keeping its URL and its
+      // March publish date). Search Console, 18 Nov – 1 Dec 2026: 2,332 impressions at #11.6 and no
+      // clicks for "ganga talao" / "grand bassin" after the November core update. The rewrite answers
+      // the visit questions first, dates Maha Shivaratri 2027 (searches peak in Feb–Mar), folds in
+      // the facts from the thin /attractions/grand-bassin-ganga-talao page (now 308'd here), and drops
+      // the off-topic airport-transfer pitch. No new third-party facts: the history, altitude and
+      // statue height are the ones the page already carried.
+      slug: 'grand-bassin-guide',
+      datePublished: '2026-03-09',
+      dateModified: '2026-12-05',
+      title: 'Grand Bassin (Ganga Talao): Visitor Guide',
+      // "ganga talao" (508) out-searches "grand bassin" (270), so it leads.
+      metaTitle: 'Ganga Talao (Grand Bassin), Mauritius: Visitor Guide',
+      metaDescription:
+        'Ganga Talao (Grand Bassin), the sacred lake of Mauritius: free entry, dress code, the giant Shiva statue, Maha Shivaratri 2027 and how to get there.',
+      excerpt:
+        'A local operator’s guide to Grand Bassin (Ganga Talao): what to expect at the sacred lake, how long to stay, what to wear, Maha Shivaratri 2027 and how to fit it into a day in the south.',
+      readMins: 7,
+      heroImageUrl: '/blog/grand-bassin-guide.webp',
+      sections: [
+        {
+          heading: 'Grand Bassin at a glance',
+          paragraphs: [
+            'Grand Bassin, known to most Mauritians as **Ganga Talao** ("Lake of the Ganges"), is a sacred crater lake about 550 metres up in the forested highlands of the Savanne district, in the south-centre of the island. It is the most important Hindu pilgrimage site in Mauritius and one of the most significant outside India.',
+            '**Entry:** free, with free parking beside the giant statues. **Time to allow:** about an hour for a relaxed walk round the lake, up to two if you stop at every shrine. **What to wear:** shoulders and knees covered, and shoes you can slip off at the temples.',
+            '**Busiest days:** the week before Maha Shivaratri, expected on Saturday 6 March 2027. **Getting there:** about an hour to 90 minutes by road from the east and north coast hotels, 45 minutes to an hour from the south coast. Our [private South Tour](/activities/south-tour-mauritius) stops here, from €90 for the car.',
+          ],
+        },
+        {
+          heading: 'What Grand Bassin is',
+          paragraphs: [
+            'The setting is quietly dramatic: a still, dark-green lake ringed by temples, prayer flags and statues of deities, with dense forest behind and highland mist that often rolls across the water. Worshippers come every day of the year, and travellers of any faith are welcome if they visit respectfully.',
+            'The lake’s religious significance dates from the 1860s, when a local priest is said to have dreamt that its water was connected to the holy river Ganges. In 1972, water brought from the Ganges in India was poured into the lake and it was renamed Ganga Talao.',
+          ],
+        },
+        {
+          heading: 'The temples, the giant statues and the monkeys',
+          paragraphs: [
+            'Several temples (mandirs) stand on the lakeshore, dedicated mainly to Lord Shiva, alongside shrines to Hanuman, Lakshmi and other deities. Inside you will see priests performing rituals, oil lamps, garlands and offerings of fruit and flowers. The lake itself is sacred: pilgrims pray at the water’s edge, and the fish and eels that live in it must not be disturbed.',
+            'The landmarks everyone photographs are the two enormous statues by the car park: a 33-metre statue of Lord Shiva (Mangal Mahadev) and a similarly towering statue of the goddess Durga. They are among the tallest statues in Mauritius and you see them long before you arrive. Walk the full loop round the lake rather than stopping at the statues only; the smaller shrines and the views across the water are the calmer, more rewarding part of the visit.',
+            'Monkeys live around the site and wait near the car park and the steps. Keep food out of sight and do not feed them.',
+          ],
+        },
+        {
+          heading: 'Maha Shivaratri 2027: dates and what to expect',
+          paragraphs: [
+            'Maha Shivaratri, the "Great Night of Shiva", is **expected on Saturday 6 March 2027**. It is a public holiday in Mauritius, and the government confirms the date each year, so check it again before you plan a day around it.',
+            'In the days beforehand, hundreds of thousands of devotees dressed in white walk to Grand Bassin from every corner of the island, many carrying decorated arches called _kanwars_, to collect holy water from the lake and pray to Shiva. It is one of the largest Hindu festivals anywhere outside India.',
+            'Seeing the pilgrimage is extraordinary, but plan for it. Roads across the centre and south fill with walking pilgrims, traffic is slow and the site is extremely crowded. If you want to see it, go early in the day with a driver, give the pilgrims plenty of room, and dress and behave with extra care. If you would rather have a calm visit, come in another week. Booking a south tour that week? Tell us your dates and we’ll plan the route around the pilgrimage.',
+          ],
+        },
+        {
+          heading: 'Visitor etiquette and dress code',
+          paragraphs: [
+            'Grand Bassin is an active place of worship first, so the most important thing to bring is respect. Dress modestly, with shoulders and knees covered for men and women alike; a light scarf or sarong is useful. You may be asked to take your shoes off before entering a temple. Keep your voice low, do not touch offerings, statues or shrine items, and never wade in, swim in or throw anything into the lake.',
+            'Photographs of the scenery and the statues are fine, but ask before photographing people at prayer or priests at work, and do not use a flash or pose inside a shrine. If a ceremony is under way, watch quietly from a distance rather than walking through it. Alcohol has no place on the site.',
+          ],
+        },
+        {
+          heading: 'How to get there and what to combine it with',
+          paragraphs: [
+            'Grand Bassin is in the island’s interior, and there is no practical public transport for visitors. Most people come by rental car or with a private driver-guide; the highland roads wind and can be slow. Because it sits close to several other highlights, it works best as one stop on a day in the south rather than a trip on its own.',
+            'The classic route pairs it with the [Black River Gorges](/blog/black-river-gorges-guide) viewpoint and the [Seven Coloured Earths and waterfall at Chamarel](/blog/chamarel-guide). That is the day our [private South Tour](/activities/south-tour-mauritius) runs: Trou aux Cerfs volcano, Floréal, Grand Bassin, the Black River Gorges viewpoint, Chamarel and the view over Île aux Bénitiers, about 8 hours with hotel pickup. To build your own day around it, try our [AI road trip planner](/ai-road-trip-planner).',
+          ],
+        },
+        {
+          heading: 'Best time to visit and practical tips',
+          paragraphs: [
+            'Because of the altitude, Grand Bassin is cooler, wetter and mistier than the coast. Bring a light layer even on a hot day, and a compact rain jacket in the November to April summer, when highland showers are common. The drier May to October winter brings clear air but chilly mornings, so do not arrive in beachwear. Early morning and late afternoon have the softest light and the fewest people; midday is when the coach groups come.',
+            'A few small stalls sell drinks, snacks and religious items, but facilities are limited, so carry water. A small donation at a temple is welcome but never expected.',
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: 'Is there an entrance fee for Grand Bassin?',
+          a: 'No. Entry to Grand Bassin (Ganga Talao) and its temples is free, and so is parking near the giant Shiva and Durga statues. It is a place of worship, not a ticketed attraction. A small donation at a temple is welcome but never required.',
+        },
+        {
+          q: 'How long do you need at Grand Bassin?',
+          a: 'About an hour for a relaxed walk round the lake and a look at the statues, up to two hours if you visit every shrine. Most visitors see it as one stop on a day in the south with the Black River Gorges and Chamarel.',
+        },
+        {
+          q: 'What should I wear to Grand Bassin?',
+          a: 'Cover your shoulders and knees, men and women alike. A light scarf or sarong is handy, and slip-on shoes help because you may need to take them off at the temples. It is cooler and often misty up there, so bring a light layer or a rain jacket.',
+        },
+        {
+          q: 'When is Maha Shivaratri in 2027?',
+          a: 'Maha Shivaratri is expected on Saturday 6 March 2027; the government confirms the date each year. The pilgrimage to Grand Bassin fills the days before it, when roads in the centre and south are slow and the site is very crowded. For a quiet visit, come in another week.',
+        },
+        {
+          q: 'How do I get to Grand Bassin from the beach hotels?',
+          a: 'By car: about an hour to 90 minutes from the north and east coast hotels, 45 minutes to an hour from the south coast. There is no practical public transport for visitors. Our private South Tour stops at Grand Bassin, with hotel pickup, from €90 for the car.',
+        },
+      ],
+    },
   ];
 
 /** French overlays for the posts above, same shape and order rules as `_blog.fr.gen.ts`. */
@@ -1400,6 +1497,87 @@ export const HANDWRITTEN_POSTS_FR: Record<string, PostTranslation> = {
       {
         q: 'Les sorties en bateau ont-elles lieu sous la pluie ?',
         a: 'En général oui, sous une pluie légère. Ce qui arrête un bateau, c’est un vent fort ou une mer agitée. L’opérateur décide le matin même, et si nous annulons à cause de la météo ou de l’état de la mer, vous choisissez une nouvelle date sans frais ou un remboursement intégral.',
+      },
+    ],
+  },
+  'grand-bassin-guide': {
+    title: 'Grand Bassin (Ganga Talao) : guide du visiteur',
+    excerpt:
+      'Le guide d’un opérateur local sur Grand Bassin (Ganga Talao) : à quoi s’attendre au lac sacré, combien de temps prévoir, comment s’habiller, Maha Shivaratri 2027 et comment l’intégrer à une journée dans le Sud.',
+    sections: [
+      {
+        heading: 'Grand Bassin en bref',
+        paragraphs: [
+          'Grand Bassin, que la plupart des Mauriciens appellent **Ganga Talao** (« lac du Gange »), est un lac de cratère sacré situé à environ 550 mètres d’altitude, dans les hauteurs boisées du district de Savanne, au centre-sud de l’île. C’est le plus important lieu de pèlerinage hindou de Maurice et l’un des plus significatifs hors de l’Inde.',
+          '**Entrée :** gratuite, avec un parking gratuit à côté des statues géantes. **Durée de la visite :** environ une heure pour faire tranquillement le tour du lac, jusqu’à deux si vous vous arrêtez à chaque sanctuaire. **Tenue :** épaules et genoux couverts, et des chaussures faciles à retirer devant les temples.',
+          '**Jours les plus chargés :** la semaine qui précède Maha Shivaratri, attendu le samedi 6 mars 2027. **Accès :** environ une heure à 1 h 30 de route depuis les hôtels de la côte est et du nord, 45 minutes à une heure depuis la côte sud. Notre [circuit privé dans le Sud](/fr/activities/south-tour-mauritius) s’y arrête, à partir de 90 € la voiture.',
+        ],
+      },
+      {
+        heading: 'Qu’est-ce que Grand Bassin ?',
+        paragraphs: [
+          'Le cadre est d’une beauté discrète mais saisissante : un lac immobile, vert sombre, bordé de temples, de drapeaux de prière et de statues de divinités, adossé à une forêt dense, souvent traversé par la brume des hauteurs. Les fidèles y viennent tous les jours de l’année, et les voyageurs de toutes confessions sont les bienvenus s’ils visitent le site avec respect.',
+          'La dimension religieuse du lac remonte aux années 1860, lorsqu’un prêtre local aurait rêvé que son eau était reliée au fleuve sacré du Gange. En 1972, de l’eau rapportée du Gange, en Inde, y a été versée et le lac a été rebaptisé Ganga Talao.',
+        ],
+      },
+      {
+        heading: 'Les temples, les statues géantes et les singes',
+        paragraphs: [
+          'Plusieurs temples (mandirs) bordent le lac, dédiés principalement au Seigneur Shiva, aux côtés de sanctuaires consacrés à Hanuman, Lakshmi et d’autres divinités. À l’intérieur, vous verrez des prêtres accomplir des rituels, des lampes à huile, des guirlandes et des offrandes de fruits et de fleurs. Le lac lui-même est sacré : les pèlerins prient au bord de l’eau, et les poissons et anguilles qui y vivent ne doivent pas être dérangés.',
+          'Les repères que tout le monde photographie sont les deux immenses statues près du parking : une statue de 33 mètres du Seigneur Shiva (Mangal Mahadev) et une statue tout aussi monumentale de la déesse Durga. Elles comptent parmi les plus hautes de Maurice et se voient bien avant d’arriver. Faites le tour complet du lac plutôt que de vous arrêter aux seules statues : les petits sanctuaires et les vues sur l’eau sont la partie la plus paisible et la plus belle de la visite.',
+          'Des singes vivent sur le site et attendent près du parking et des escaliers. Gardez la nourriture hors de vue et ne les nourrissez pas.',
+        ],
+      },
+      {
+        heading: 'Maha Shivaratri 2027 : dates et à quoi s’attendre',
+        paragraphs: [
+          'Maha Shivaratri, la « grande nuit de Shiva », est **attendu le samedi 6 mars 2027**. C’est un jour férié à Maurice, et le gouvernement en confirme la date chaque année : vérifiez-la de nouveau avant d’organiser une journée en fonction.',
+          'Dans les jours qui précèdent, des centaines de milliers de fidèles vêtus de blanc marchent jusqu’à Grand Bassin depuis tous les coins de l’île, beaucoup en portant des arches décorées appelées _kanwars_, pour puiser l’eau sacrée du lac et prier Shiva. C’est l’une des plus grandes fêtes hindoues au monde hors de l’Inde.',
+          'Voir le pèlerinage est extraordinaire, mais il faut s’organiser. Les routes du centre et du sud se remplissent de pèlerins à pied, la circulation est lente et le site très fréquenté. Si vous voulez y assister, partez tôt avec un chauffeur, laissez beaucoup de place aux marcheurs, et soignez encore davantage votre tenue et votre comportement. Si vous préférez une visite calme, venez une autre semaine. Vous réservez un circuit dans le Sud cette semaine-là ? Donnez-nous vos dates et nous organiserons l’itinéraire en fonction du pèlerinage.',
+        ],
+      },
+      {
+        heading: 'Savoir-vivre et code vestimentaire',
+        paragraphs: [
+          'Grand Bassin est avant tout un lieu de culte en activité : ce qu’il faut apporter avant tout, c’est du respect. Habillez-vous sobrement, épaules et genoux couverts pour les hommes comme pour les femmes ; un foulard léger ou un paréo est utile. On pourra vous demander de vous déchausser avant d’entrer dans un temple. Parlez à voix basse, ne touchez ni les offrandes, ni les statues, ni les objets des sanctuaires, et n’entrez jamais dans le lac, n’y nagez pas et n’y jetez rien.',
+          'Photographier les paysages et les statues ne pose aucun problème, mais demandez la permission avant de photographier des personnes en prière ou des prêtres au travail, et n’utilisez pas de flash ni ne posez à l’intérieur d’un sanctuaire. Si une cérémonie est en cours, observez-la discrètement à distance plutôt que de la traverser. L’alcool n’a pas sa place sur le site.',
+        ],
+      },
+      {
+        heading: 'Comment s’y rendre et que combiner avec la visite',
+        paragraphs: [
+          'Grand Bassin se trouve à l’intérieur des terres et il n’existe pas de transport public pratique pour les visiteurs. La plupart viennent en voiture de location ou avec un chauffeur-guide privé ; les routes des hauteurs sont sinueuses et peuvent être lentes. Comme le site est proche de plusieurs autres incontournables, il se visite mieux comme une étape d’une journée dans le Sud que comme une sortie isolée.',
+          'L’itinéraire classique l’associe au point de vue des [gorges de la Rivière Noire](/fr/blog/black-river-gorges-guide) et à la [Terre des Sept Couleurs et la cascade de Chamarel](/fr/blog/chamarel-guide). C’est la journée de notre [circuit privé dans le Sud](/fr/activities/south-tour-mauritius) : le volcan de Trou aux Cerfs, Floréal, Grand Bassin, le point de vue des gorges de la Rivière Noire, Chamarel et la vue sur l’île aux Bénitiers, environ 8 heures avec prise en charge à l’hôtel. Pour construire votre propre journée, essayez notre [planificateur de road trip IA](/fr/ai-road-trip-planner).',
+        ],
+      },
+      {
+        heading: 'Quand venir et conseils pratiques',
+        paragraphs: [
+          'En raison de l’altitude, Grand Bassin est plus frais, plus humide et plus brumeux que la côte. Emportez une couche légère même par grande chaleur, et un coupe-vent imperméable pendant l’été, de novembre à avril, quand les averses sont fréquentes sur les hauteurs. L’hiver plus sec, de mai à octobre, offre un air limpide mais des matinées fraîches : ne venez pas en tenue de plage. Tôt le matin et en fin d’après-midi, la lumière est la plus douce et il y a le moins de monde ; le milieu de journée est le moment des groupes en autocar.',
+          'Quelques petites échoppes vendent boissons, en-cas et objets religieux, mais les commodités sont limitées : prenez de l’eau. Un petit don dans un temple est bienvenu, mais jamais attendu.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'L’entrée à Grand Bassin est-elle payante ?',
+        a: 'Non. L’accès à Grand Bassin (Ganga Talao) et à ses temples est gratuit, tout comme le parking près des statues géantes de Shiva et de Durga. C’est un lieu de culte, pas une attraction payante. Un petit don dans un temple est bienvenu, mais jamais obligatoire.',
+      },
+      {
+        q: 'Combien de temps faut-il prévoir à Grand Bassin ?',
+        a: 'Environ une heure pour faire tranquillement le tour du lac et voir les statues, jusqu’à deux heures si vous visitez chaque sanctuaire. La plupart des visiteurs en font une étape d’une journée dans le Sud, avec les gorges de la Rivière Noire et Chamarel.',
+      },
+      {
+        q: 'Comment faut-il s’habiller pour visiter Grand Bassin ?',
+        a: 'Couvrez vos épaules et vos genoux, hommes comme femmes. Un foulard léger ou un paréo est pratique, et des chaussures faciles à enlever aident, car vous devrez peut-être vous déchausser devant les temples. Il fait plus frais et souvent brumeux là-haut : prévoyez une couche légère ou un coupe-vent.',
+      },
+      {
+        q: 'Quand a lieu Maha Shivaratri en 2027 ?',
+        a: 'Maha Shivaratri est attendu le samedi 6 mars 2027 ; le gouvernement en confirme la date chaque année. Le pèlerinage vers Grand Bassin occupe les jours qui précèdent : les routes du centre et du sud sont alors lentes et le site très fréquenté. Pour une visite au calme, venez une autre semaine.',
+      },
+      {
+        q: 'Comment rejoindre Grand Bassin depuis les hôtels de la côte ?',
+        a: 'En voiture : environ une heure à 1 h 30 depuis les hôtels du nord et de l’est, 45 minutes à une heure depuis la côte sud. Il n’existe pas de transport public pratique pour les visiteurs. Notre circuit privé dans le Sud s’arrête à Grand Bassin, avec prise en charge à l’hôtel, à partir de 90 € la voiture.',
       },
     ],
   },

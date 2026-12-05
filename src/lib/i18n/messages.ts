@@ -3269,4 +3269,19 @@ export const fr: Record<string, string> = {
   'Couldn’t reach the server': 'Impossible de joindre le serveur',
   'Your cart is safe. Check your connection and try again.':
     'Votre panier est conservé. Vérifiez votre connexion et réessayez.',
+  // Tour pages: one canonical cancellation sentence (src/lib/catalogue/policy-text.ts), labels.
+  'Cancellation policy': 'Conditions d’annulation',
+  'Free cancellation up to 24 hours before your activity for a full refund.':
+    'Annulation gratuite jusqu’à 24 heures avant votre activité, avec remboursement intégral.',
+  'Full refund': 'Remboursement intégral',
+  '50% cancellation fees apply 24 hours in advance':
+    'Des frais d’annulation de 50 % s’appliquent 24 heures à l’avance',
+  'Meeting point: {place}.': 'Point de rendez-vous : {place}.',
+  'View full itinerary ({n} more)': 'Voir tout l’itinéraire ({n} de plus)',
+  'Show less': 'Voir moins',
+  // Attraction pages: "Central" has no "side".
+  '{name} is in the centre of Mauritius. We collect you from your hotel anywhere on the island.':
+    '{name} se trouve au centre de l’île Maurice. Nous venons vous chercher à votre hôtel n’importe où sur l’île.',
+  '{name} is in the centre of Mauritius. {operator} can collect you from your hotel anywhere on the island and drive you there with a local guide.':
+    '{name} se trouve au centre de l’île Maurice. {operator} peut venir vous chercher à votre hôtel n’importe où sur l’île et vous y conduire avec un guide local.',
 };

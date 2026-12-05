@@ -6,6 +6,7 @@ import { loadPlaces } from '@/lib/catalogue/places';
 import { transfers } from '@/lib/content/transfers';
 import { loadPosts } from '@/lib/content/blog-live';
 import { areas } from '@/lib/content/areas';
+import { ATTRACTION_MERGED_INTO } from '@/lib/content/attraction-merges';
 import { LOCALES } from '@/lib/i18n/config';
 import { localeAlternates, localePath } from '@/lib/i18n/routing';
 
@@ -123,9 +124,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let attractionRoutes: MetadataRoute.Sitemap = [];
   try {
     const places = await loadPlaces();
-    attractionRoutes = places.flatMap((place) =>
-      bilingual(`/attractions/${place.id}`, { changeFrequency: 'monthly', priority: 0.6 }),
-    );
+    // A page merged into its guide 308s there, and the guide is already listed with the blog posts.
+    attractionRoutes = places
+      .filter((place) => !ATTRACTION_MERGED_INTO[place.id])
+      .flatMap((place) =>
+        bilingual(`/attractions/${place.id}`, { changeFrequency: 'monthly', priority: 0.6 }),
+      );
   } catch (error) {
     console.error('[sitemap] places fetch failed', error);
   }

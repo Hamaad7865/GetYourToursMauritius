@@ -1,5 +1,6 @@
 import { categoryHref } from './category-hubs';
 import { SITE } from '@/lib/seo/site';
+import { cancellationPolicyText, languageName } from './policy-text';
 import type { Review, TourDetail, TourSummary } from '@/lib/validation/tours';
 
 /** Human duration label: "min" under an hour, otherwise "h" with at most one decimal. */
@@ -99,7 +100,10 @@ const english: Translate = (key, vars) =>
 export function buildFaq(activity: TourDetail, t: Translate = english): Faq[] {
   const faqs: Faq[] = [];
   if (activity.cancellationPolicy) {
-    faqs.push({ q: t('What is the cancellation policy?'), a: t(activity.cancellationPolicy) });
+    faqs.push({
+      q: t('What is the cancellation policy?'),
+      a: t(cancellationPolicyText(activity.cancellationPolicy)),
+    });
   }
   // An inquiry-only activity (extra.inquiryOnly) has no checkout, voucher or online payment — the
   // InquiryWidget collects trip details and staff reply by WhatsApp or email. Its answers must say so:
@@ -115,7 +119,11 @@ export function buildFaq(activity: TourDetail, t: Translate = english): Faq[] {
           'Your booking is confirmed instantly and a voucher is emailed to you. Show it on the day — printed or on your phone.',
         ),
   });
-  const meeting = activity.meetingPoint ? `${activity.meetingPoint}. ` : '';
+  // Labelled: a bare place name dropped mid-answer read as a stray fragment ("…at checkout. Grand
+  // Baie. Add your pickup…").
+  const meeting = activity.meetingPoint
+    ? `${t('Meeting point: {place}.', { place: activity.meetingPoint })} `
+    : '';
   if (activity.pickupAvailable && inquiryOnly) {
     faqs.push({
       q: t('Is hotel pickup available?'),
@@ -151,7 +159,7 @@ export function buildFaq(activity: TourDetail, t: Translate = english): Faq[] {
     faqs.push({
       q: t('Which languages are available?'),
       a: t('This experience is guided in {languages}.', {
-        languages: activity.languages.map((l) => t(l)).join(t(' and ')),
+        languages: activity.languages.map((l) => t(languageName(l))).join(t(' and ')),
       }),
     });
   }

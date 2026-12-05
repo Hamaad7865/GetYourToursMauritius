@@ -1,5 +1,6 @@
 import { ATTRACTION_IMAGES } from '@/lib/content/_attraction-images.gen';
 import { proxiedImageSrc, wikimediaThumb } from '@/lib/content/wikimedia';
+import { ATTRACTION_MERGED_INTO } from '@/lib/content/attraction-merges';
 
 /* What the header's two menus ("Places to see", "Things to do") list.
  *
@@ -40,7 +41,7 @@ function sight(slug: string, label: string): MenuLink {
   const image = ATTRACTION_IMAGES[slug];
   return {
     label,
-    href: `/attractions/${slug}`,
+    href: ATTRACTION_MERGED_INTO[slug] ?? `/attractions/${slug}`,
     ...(image ? { thumb: proxiedImageSrc(wikimediaThumb(image.url, THUMB_WIDTH)) } : {}),
   };
 }

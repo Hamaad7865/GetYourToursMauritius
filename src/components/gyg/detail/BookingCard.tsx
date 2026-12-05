@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { TourType } from '@/lib/validation/common';
 import type { TourOption } from '@/lib/validation/tours';
 import { useT } from '@/components/site/PreferencesProvider';
+import { languageName } from '@/lib/catalogue/policy-text';
 import { useWhatsAppNumber } from '@/components/site/WhatsAppNumberProvider';
 import { whatsappUrl } from '@/lib/seo/site';
 import {
@@ -187,7 +188,7 @@ export function BookingCard({ type, title, fromPriceEur, options, languages }: B
               >
                 {languages.map((l) => (
                   <option key={l} value={l}>
-                    {l}
+                    {t(languageName(l))}
                   </option>
                 ))}
               </select>

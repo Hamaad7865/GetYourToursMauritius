@@ -7,6 +7,7 @@ import { ATTRACTIONS_FR, REGION_INTRO_FR } from './_additional-attractions.fr.ge
 import { localiseContent } from './localise';
 import { translate } from '@/lib/i18n/translate';
 import type { Locale } from '@/lib/i18n/config';
+import { ATTRACTION_MERGED_INTO } from './attraction-merges';
 
 /** Real Wikimedia photo for an attraction, or null (then the card/detail uses the gradient hero). */
 export function attractionImage(slug: string): { url: string; source: string } | null {
@@ -80,8 +81,17 @@ export function categoryMeta(category: string): CategoryMeta {
   );
 }
 
+/** Where an attraction lives. A page merged into its guide (attraction-merges.ts) links the guide. */
 export function attractionPath(slug: string): string {
-  return `/attractions/${slug}`;
+  return ATTRACTION_MERGED_INTO[slug] ?? `/attractions/${slug}`;
+}
+
+/**
+ * English "where on the island" for a region: "the north" … but "the centre", never "the central" —
+ * the raw label read "sits in the central of Mauritius" on the inland attraction pages.
+ */
+export function regionPlaceEn(region: string): string {
+  return region === 'Central' ? 'the centre' : `the ${region.toLowerCase()}`;
 }
 
 /** Human-friendly "time to spend here" from a minutes value. */
@@ -321,10 +331,17 @@ export function buildAttractionFaq(
   const faqs: { q: string; a: string }[] = [
     {
       q: t('Where is {name}?', { name: p.name }),
-      a: t(
-        '{name} is on the {region} side of Mauritius. {operator} can collect you from your hotel anywhere on the island and drive you there with a local guide.',
-        { name: p.name, region: regionSide, operator: SITE.operator },
-      ),
+      // "Central" has no "side": it read "on the central side of Mauritius".
+      a:
+        p.region === 'Central'
+          ? t(
+              '{name} is in the centre of Mauritius. {operator} can collect you from your hotel anywhere on the island and drive you there with a local guide.',
+              { name: p.name, operator: SITE.operator },
+            )
+          : t(
+              '{name} is on the {region} side of Mauritius. {operator} can collect you from your hotel anywhere on the island and drive you there with a local guide.',
+              { name: p.name, region: regionSide, operator: SITE.operator },
+            ),
     },
     {
       q: t('How long should I spend at {name}?', { name: p.name }),

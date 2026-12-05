@@ -5,6 +5,7 @@ import Link from '@/components/site/LocaleLink';
 import { useBooking } from './BookingProvider';
 import { usePreferences, useT } from '@/components/site/PreferencesProvider';
 import { formatLocaleDate } from '@/lib/i18n/format';
+import { isFreeCancellationPolicy, languageName } from '@/lib/catalogue/policy-text';
 import type { Locale } from '@/lib/i18n/config';
 import { Price } from '@/components/site/Price';
 import { ageBandLabel, VEHICLE_BANDS } from '@/lib/services/pricing';
@@ -259,7 +260,10 @@ export function BookingWidget() {
   // Private sightseeing (vehicle) tours and transfers always offer free cancellation up to 24h (the
   // cancel-&-refund flow), even when the activity record carries no cancellationPolicy text — so the
   // non-scarce strip reassures rather than repeating the footer's "Instant confirmation".
-  const freeCancellation = Boolean(activity.cancellationPolicy) || isVehicle;
+  const freeCancellation =
+    (activity.cancellationPolicy != null &&
+      isFreeCancellationPolicy(activity.cancellationPolicy)) ||
+    isVehicle;
 
   return (
     <div
@@ -600,7 +604,9 @@ export function BookingWidget() {
                 <span className="text-[11px] font-bold uppercase tracking-wide text-teal-dark">
                   {t('Guide')}
                 </span>
-                <span className="flex-1 text-right text-[14px] font-semibold text-ink">{lang}</span>
+                <span className="flex-1 text-right text-[14px] font-semibold text-ink">
+                  {t(languageName(lang))}
+                </span>
                 <IconChevron
                   width={16}
                   height={16}
@@ -634,7 +640,7 @@ export function BookingWidget() {
                         >
                           {active && <span className="h-2.5 w-2.5 rounded-full bg-teal" />}
                         </span>
-                        {l}
+                        {t(languageName(l))}
                       </button>
                     );
                   })}

@@ -18,6 +18,7 @@ import {
   categoryMeta,
   formatVisitDuration,
   nearbyPlaces,
+  regionPlaceEn,
   localisedPlace,
   localisedAttractionExtra,
   ATTRACTION_LINKS,
@@ -117,7 +118,7 @@ export default async function AttractionDetailPage({
             duration: formatVisitDuration(place.durationMin, locale),
           },
         )
-      : `${place.name} sits in the ${place.region.toLowerCase()} of Mauritius and is a favourite stop on a day out with ${SITE.operator}. Plan to spend ${formatVisitDuration(
+      : `${place.name} sits in ${regionPlaceEn(place.region)} of Mauritius and is a favourite stop on a day out with ${SITE.operator}. Plan to spend ${formatVisitDuration(
           place.durationMin,
           locale,
         )} here.`,
@@ -144,13 +145,18 @@ export default async function AttractionDetailPage({
       <JsonLd data={faqPageJsonLd(faqs)} />
 
       <InfoPage
-        eyebrow={`${t(meta.label)} · ${place.region} Mauritius`}
+        eyebrow={`${t(meta.label)} · ${locale === 'fr' ? `${t(place.region)}, île Maurice` : `${place.region} Mauritius`}`}
         title={place.name}
         intro={
           place.blurb ??
           t('Visit {name} in the {region} of Mauritius with {operator}.', {
             name: place.name,
-            region: locale === 'fr' ? t(place.region) : place.region,
+            region:
+              locale === 'fr'
+                ? t(place.region)
+                : place.region === 'Central'
+                  ? 'centre'
+                  : place.region,
             operator: SITE.operator,
           })
         }
@@ -198,7 +204,9 @@ export default async function AttractionDetailPage({
 
         {/* Quick facts */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Fact label={t('Region')} value={t('{region} coast', { region: place.region })} />
+          {/* The region alone: "{region} coast" (the transfer pages' key) called inland places such as
+              Grand Bassin or the Black River Gorges a coast. */}
+          <Fact label={t('Region')} value={t(place.region)} />
           <Fact label={t('Type')} value={t(meta.label)} />
           <Fact label={t('Time to spend')} value={formatVisitDuration(place.durationMin, locale)} />
           <Fact
@@ -316,13 +324,18 @@ export default async function AttractionDetailPage({
             {t('Where is {name}?', { name: place.name })}
           </h2>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink/70">
-            {t(
-              '{name} is on the {region} side of Mauritius. We collect you from your hotel anywhere on the island.',
-              {
-                name: place.name,
-                region: locale === 'fr' ? t(place.region) : place.region.toLowerCase(),
-              },
-            )}
+            {place.region === 'Central'
+              ? t(
+                  '{name} is in the centre of Mauritius. We collect you from your hotel anywhere on the island.',
+                  { name: place.name },
+                )
+              : t(
+                  '{name} is on the {region} side of Mauritius. We collect you from your hotel anywhere on the island.',
+                  {
+                    name: place.name,
+                    region: locale === 'fr' ? t(place.region) : place.region.toLowerCase(),
+                  },
+                )}
           </p>
           <div className="mt-4">
             <LocationMap query={`${place.name}, ${place.region}, Mauritius`} label={place.name} />

@@ -91,10 +91,7 @@ export const POST_META_OVERRIDES: Record<
     metaDescription:
       'Visa-free entry, the All-in-One Travel Form (arrival card), passport and onward-ticket rules: what to do before you fly to Mauritius and at immigration.',
   },
-  // "ganga talao" (508) out-searches "grand bassin" (270), so it leads.
-  'grand-bassin-guide': {
-    metaTitle: 'Ganga Talao (Grand Bassin), Mauritius: Visitor Guide',
-  },
+  // grand-bassin-guide moved to blog-handwritten.ts on 2026-12-05 and carries its own title.
   // "markets in mauritius", "flacq market", "port louis market", "best places to shop".
   'mauritius-markets-guide': {
     metaTitle: 'Mauritius Markets: Port Louis, Flacq & Where to Shop',
@@ -166,6 +163,12 @@ export const POST_META_FR: Record<
   // "voyage famille ile maurice" (75 impressions at #43), "ile maurice en famille" (#36), "vacances à
   // l'île maurice en famille" (#30): French families search "en famille", the title said "avec des
   // enfants". The French Christmas school holidays (19 Dec–4 Jan) are when they travel.
+  // "ganga talao" leads, as in English; French searchers type "île Maurice".
+  'grand-bassin-guide': {
+    metaTitle: 'Ganga Talao (Grand Bassin), île Maurice : guide de visite',
+    metaDescription:
+      'Ganga Talao (Grand Bassin), le lac sacré de l’île Maurice : entrée gratuite, tenue, la statue géante de Shiva, Maha Shivaratri 2027 et comment y aller.',
+  },
   'mauritius-with-kids': { metaTitle: 'Île Maurice en famille : activités et conseils de voyage' },
   'snorkeling-in-mauritius': { metaTitle: 'Snorkeling à l’île Maurice : les meilleurs spots' },
   'sunset-spots-mauritius': {

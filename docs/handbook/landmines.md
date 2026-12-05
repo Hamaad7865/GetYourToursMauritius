@@ -774,6 +774,19 @@ Change a string passed to `t(...)` → change the key in `src/lib/i18n/messages.
 Full system (guard rail, per-field coalesce, what's deliberately left English, the SEO caveat):
 [localisation.md](localisation.md).
 
+The same trap applies to free-text DATABASE fields shown through `t()`. Until 2026-12-05 every French tour
+page printed the cancellation policy in English, because the catalogue spells the same 24-hour policy
+seven ways and only one spelling had a key. `src/lib/catalogue/policy-text.ts` now folds the variants
+onto one canonical sentence (and `en`/`fr` language codes onto names). If the activity editor gains a new
+spelling, add it to that set rather than a new message key.
+
+### A thin attraction page merged into its guide lives in two places
+
+`src/lib/content/attraction-merges.ts` (read by `attractionPath`, the mega-menu and the sitemap) and the
+matching 308 pair, English and `/fr`, in `next.config.mjs`. That config is `.mjs` and can't import the
+`.ts` map, so the list is written twice; `tests/unit/attraction-merges.test.ts` fails if the two disagree.
+Grand Bassin, Tamarind Falls and Black River Gorges National Park were merged on 2026-12-05.
+
 ### The app boots fine with no configuration — that proves nothing
 
 Missing Supabase → in-memory fake catalogue. Missing Peach → a **stub payment provider whose webhook

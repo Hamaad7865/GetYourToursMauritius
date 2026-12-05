@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { IconBoat, IconCar, IconFlag, IconPin, IconWalk } from '@/components/ui/icons';
+import { useT } from '@/components/site/PreferencesProvider';
 
 export type StopVariant = 'pickup' | 'main' | 'other';
 
@@ -71,6 +72,7 @@ export function ItineraryTimeline({
   nodes: TimelineNode[];
   collapseAt?: number;
 }) {
+  const t = useT();
   const collapsible = nodes.length > collapseAt;
   const [expanded, setExpanded] = useState(false);
   const visible = collapsible && !expanded ? nodes.slice(0, collapseAt) : nodes;
@@ -170,7 +172,7 @@ export function ItineraryTimeline({
           onClick={() => setExpanded((e) => !e)}
           className="mt-1 text-sm font-bold text-teal underline underline-offset-2 hover:text-teal-dark"
         >
-          {expanded ? 'Show less' : `View full itinerary (${hidden} more)`}
+          {expanded ? t('Show less') : t('View full itinerary ({n} more)', { n: hidden })}
         </button>
       )}
     </div>

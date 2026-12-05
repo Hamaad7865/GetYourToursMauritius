@@ -3,6 +3,11 @@
 import { useT } from '@/components/site/PreferencesProvider';
 import { useBooking } from './BookingProvider';
 import { durationLabel } from '@/lib/catalogue/detail';
+import {
+  cancellationPolicyText,
+  isFreeCancellationPolicy,
+  languageName,
+} from '@/lib/catalogue/policy-text';
 import { badgeIcon } from '@/components/ui/badge-icons';
 import { RevealGroup } from '@/components/site/RevealGroup';
 import {
@@ -83,8 +88,10 @@ export function QuickFacts({
   if (cancellationPolicy) {
     facts.push({
       icon: <IconCalendar width={22} height={22} />,
-      title: t('Free cancellation'),
-      sub: cancellationPolicy,
+      title: isFreeCancellationPolicy(cancellationPolicy)
+        ? t('Free cancellation')
+        : t('Cancellation policy'),
+      sub: t(cancellationPolicyText(cancellationPolicy)),
     });
   }
   // Payment is taken at checkout (instantly) — never promise "pay later". The instant-confirmation
@@ -108,7 +115,7 @@ export function QuickFacts({
     facts.push({
       icon: <IconGlobe width={22} height={22} />,
       title: t('Live tour guide'),
-      sub: languages.join(', '),
+      sub: languages.map((l) => t(languageName(l))).join(', '),
     });
   }
   if (pickupAvailable) {

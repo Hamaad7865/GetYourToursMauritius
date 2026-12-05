@@ -75,7 +75,7 @@ export function PlaceCard({
         )}
 
         <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-teal-dark backdrop-blur">
-          {activity.category}
+          {t(activity.category)}
         </span>
         {topRated && (
           <span className="absolute left-3 top-11 z-10 rounded-md bg-ink px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">

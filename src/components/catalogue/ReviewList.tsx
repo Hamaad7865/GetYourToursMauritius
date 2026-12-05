@@ -49,6 +49,9 @@ export async function ReviewList({
   }
 
   const bars = ratingBreakdown(reviews);
+  // The bars count the reviews ON SHOW. Under a headline of "208 reviews" a nine-card sample drew
+  // "5★ 9, 4★ 0 …" — a breakdown that contradicts its own total. Only draw it when it IS the total.
+  const showBars = reviews.length > 0 && reviews.length === ratingCount;
 
   return (
     <div>
@@ -62,7 +65,7 @@ export async function ReviewList({
           </div>
           <div className="text-xs text-ink-muted">{t('{n} reviews', { n: ratingCount })}</div>
         </div>
-        {reviews.length > 0 && (
+        {showBars && (
           <div className="flex min-w-[200px] flex-1 flex-col gap-1.5">
             {bars.map((bar) => (
               <div key={bar.stars} className="flex items-center gap-2.5">

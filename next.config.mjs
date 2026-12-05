@@ -82,6 +82,18 @@ const nextConfig = {
       // literally /fr/... at this point and never matches the bare source.
       { source: '/destinations/belle-mare', destination: '/belle-mare', permanent: true },
       { source: '/fr/destinations/belle-mare', destination: '/fr/belle-mare', permanent: true },
+      // Thin attraction pages folded into the guide on the same place (2026-12-05). This list must
+      // match ATTRACTION_MERGED_INTO in src/lib/content/attraction-merges.ts (a .mjs config can't
+      // import the .ts map); tests/unit/attraction-merges.test.ts checks the two agree. English and
+      // /fr, for the same reason as Belle Mare above.
+      ...[
+        ['grand-bassin-ganga-talao', '/blog/grand-bassin-guide'],
+        ['tamarind-falls', '/blog/tamarind-falls-guide'],
+        ['black-river-gorges-national-park', '/blog/black-river-gorges-guide'],
+      ].flatMap(([slug, guide]) => [
+        { source: `/attractions/${slug}`, destination: guide, permanent: true },
+        { source: `/fr/attractions/${slug}`, destination: `/fr${guide}`, permanent: true },
+      ]),
     ];
   },
   // Security + edge-caching headers.

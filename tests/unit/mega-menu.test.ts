@@ -8,6 +8,7 @@ import {
 import { areas } from '@/lib/content/areas';
 import { REGION_ORDER, attractionImage } from '@/lib/content/attractions';
 import { fr } from '@/lib/i18n/messages';
+import { ATTRACTION_MERGED_INTO } from '@/lib/content/attraction-merges';
 
 /**
  * The header's menus are written out by hand (src/lib/nav/mega-menu.ts) because the modules they
@@ -33,7 +34,12 @@ describe('Places to see menu', () => {
 
   it('gives every top sight a photo from the attraction set, at thumbnail size', () => {
     for (const link of group('top-sights').links) {
-      const slug = link.href.replace('/attractions/', '');
+      // A sight merged into its guide links the guide (attraction-merges.ts); its photo is still the
+      // attraction's.
+      const merged = Object.entries(ATTRACTION_MERGED_INTO).find(
+        ([, guide]) => guide === link.href,
+      );
+      const slug = merged ? merged[0] : link.href.replace('/attractions/', '');
       expect(attractionImage(slug), `${slug} has no photo`).not.toBeNull();
       expect(link.thumb, slug).toBeTruthy();
       // A menu thumbnail is 40px; the stored 1280px rendition must never be what it requests.
