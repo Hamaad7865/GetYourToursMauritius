@@ -2,6 +2,7 @@ import type { PaginationMeta } from '@/lib/validation/common';
 import { isServiceError } from '@/lib/services/errors';
 import { log } from '@/lib/log';
 import { triageError } from '@/lib/error-triage';
+import { describeThrown } from '@/lib/error-log';
 
 export interface SuccessBody<T> {
   ok: true;
@@ -83,6 +84,9 @@ export function errorToResponse(
     // Server errors (5xx) may carry internal detail (e.g. WHICH env var is missing, upstream
     // specifics). Log the real message with a correlation id; return only a generic message + id.
     const errorId = correlationId ?? crypto.randomUUID();
+    // WITH the server-side cause (the raw DB message behind "Database error") — the log line, never
+    // the response body below, which only ever carries genericServerMessage.
+    const { message: detail } = describeThrown(error);
     log.error('service_error', {
       errorId,
       requestId: errorId,
@@ -90,13 +94,13 @@ export function errorToResponse(
       status: error.status,
       code: error.code,
       errorName: error.name,
-      message: error.message,
+      message: detail,
       stack: error.stack,
       ...triageError({
         ...where,
         event: 'service_error',
         code: error.code,
-        message: error.message,
+        message: detail,
         errorName: error.name,
       }),
     });
@@ -112,8 +116,7 @@ export function errorToResponse(
   // with a correlation id, and return that id to the client so a report can be traced — but never the
   // raw error text.
   const errorId = correlationId ?? crypto.randomUUID();
-  const errorName = error instanceof Error ? error.name : typeof error;
-  const message = error instanceof Error ? error.message : String(error);
+  const { errorName, message } = describeThrown(error);
   log.error('unhandled_api_error', {
     errorId,
     requestId: errorId,

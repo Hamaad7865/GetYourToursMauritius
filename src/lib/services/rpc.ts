@@ -11,6 +11,6 @@ export async function callRpc<T = unknown>(
   try {
     return await ctx.db.rpc<T>(fn, params);
   } catch (error) {
-    return mapDbError(error);
+    return mapDbError(error, fn);
   }
 }

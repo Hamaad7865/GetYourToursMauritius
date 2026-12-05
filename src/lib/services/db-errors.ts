@@ -18,7 +18,7 @@ const dlog = getLog('db');
  * ServiceError. Both transports surface the raised message as `error.message`.
  * Raw DB text is never echoed to clients (logged server-side only).
  */
-export function mapDbError(error: unknown): never {
+export function mapDbError(error: unknown, fn?: string): never {
   const message = error instanceof Error ? error.message : String(error);
 
   // A quote's catalogue line could not take its seat (api_convert_quote's hold path). ABOVE the
@@ -228,6 +228,11 @@ export function mapDbError(error: unknown): never {
     throw new NotFoundError('Not found');
   }
 
-  dlog.error('db_unmapped_error', { message });
-  throw new ProviderError('Database error');
+  dlog.error('db_unmapped_error', { message, fn });
+  // The caller is told only "Database error"; the REAL Postgres message and the function that raised
+  // it travel as the cause, so error_logs / Grafana can say what broke. Until 2026-12-05 they were
+  // dropped here, and three failed cron steps (2–3 Dec) recorded nothing but "Database error".
+  throw new ProviderError('Database error', undefined, {
+    cause: fn ? `${fn}: ${message}` : message,
+  });
 }

@@ -27,8 +27,19 @@ export class ServiceError extends Error {
   readonly status: number;
   readonly details?: unknown;
 
-  constructor(code: ServiceErrorCode, message: string, status: number, details?: unknown) {
-    super(message);
+  /**
+   * `options.cause` is the standard Error cause: SERVER-SIDE ONLY detail (the raw Postgres message,
+   * the function that raised it). error-log's describeThrown appends it to what error_logs and the log
+   * line record; the HTTP envelope never sends it — a 5xx body is always the generic message.
+   */
+  constructor(
+    code: ServiceErrorCode,
+    message: string,
+    status: number,
+    details?: unknown,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options);
     this.name = new.target.name;
     this.code = code;
     this.status = status;
@@ -147,8 +158,12 @@ export class ProviderError extends ServiceError {
   // "Bad gateway" HTML page — so our JSON error body (and the x-request-id) never reach the client,
   // and the customer sees an opaque gateway error. 500 is passed through intact. The cause is still an
   // upstream failure; `code: 'provider_error'` and the logs preserve that meaning.
-  constructor(message = 'Upstream provider error', details?: unknown) {
-    super('provider_error', message, 500, details);
+  constructor(
+    message = 'Upstream provider error',
+    details?: unknown,
+    options?: { cause?: unknown },
+  ) {
+    super('provider_error', message, 500, details, options);
   }
 }
 

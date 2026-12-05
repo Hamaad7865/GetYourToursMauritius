@@ -111,6 +111,13 @@ export async function recordError(record: ErrorRecord): Promise<void> {
   }
 }
 
+/** The text of an Error `cause`, bounded so a runaway cause cannot crowd out the message. */
+function causeText(cause: unknown): string | undefined {
+  if (cause === undefined || cause === null) return undefined;
+  const text = cause instanceof Error ? cause.message : String(cause);
+  return text.length > 0 ? text.slice(0, 1_000) : undefined;
+}
+
 /** Normalises any thrown value into the name/message/stack triple the table stores. */
 export function describeThrown(error: unknown): {
   errorName: string;
@@ -118,7 +125,14 @@ export function describeThrown(error: unknown): {
   stack?: string;
 } {
   if (error instanceof Error) {
-    return { errorName: error.name, message: error.message, stack: error.stack };
+    // A server-side cause (e.g. the raw Postgres message behind a generic "Database error", see
+    // mapDbError) belongs in the record: it is the part that says what actually broke.
+    const cause = causeText(error.cause);
+    return {
+      errorName: error.name,
+      message: cause ? `${error.message} (cause: ${cause})` : error.message,
+      stack: error.stack,
+    };
   }
   return { errorName: typeof error, message: String(error) };
 }
