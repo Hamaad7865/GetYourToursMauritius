@@ -402,8 +402,33 @@ export async function reconcilePaymentEvent(
     }
   }
 
+  // What the settlement did to the BOOKING — append_payment_event returns the payment row, not this.
+  // `refund_pending` after a 'paid' event = the seat was oversold and the money must go back: the one
+  // outcome worth a warning. Best-effort read, for the log line only; it can never fail the settlement.
+  let bookingStatus: string | null = null;
+  if (event.outcome === 'paid') {
+    try {
+      const { data: after } = await admin
+        .from('bookings')
+        .select('status')
+        .eq('id', booking.id)
+        .maybeSingle();
+      bookingStatus = after?.status ?? null;
+    } catch {
+      /* logging only */
+    }
+    if (bookingStatus === 'refund_pending') {
+      log.warn('payment_oversold_refund_pending', {
+        bookingRef,
+        creditedMinor: amountMinor,
+        ledgerCurrency,
+        providerReference: event.providerReference,
+      });
+    }
+  }
   log.info('payment_event_applied', {
     bookingRef,
+    bookingStatus,
     outcome: event.outcome,
     confirmed: fullyPaid,
     creditedMinor: amountMinor,

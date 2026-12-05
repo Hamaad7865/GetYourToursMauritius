@@ -176,6 +176,7 @@ function ensureConfigured(): boolean {
           fetch: (...args) => fetch(...args),
           waitUntil,
           setTimeout: (fn, ms) => setTimeout(fn, ms),
+          clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
           now: () => Date.now(),
           warn: (line) => console.warn(line),
         })

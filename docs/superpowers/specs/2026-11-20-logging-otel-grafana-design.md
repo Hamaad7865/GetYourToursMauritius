@@ -32,6 +32,11 @@ through a live `wrangler tail`.
 | `apiHandler`          | Wraps each handler in `withLogContext({ requestId, route, method })`.                                                                                                                                                                                                                                     |
 | cron Worker           | Native Cloudflare OTel destination (`workers/cron/wrangler.toml`, commented until the owner creates it).                                                                                                                                                                                                  |
 
+The exporter also strips personal-data keys (`ip`, `email`, `customerEmail`, `phone`, tokens, …) before
+export, tolerates quoted env pastes, and debounces flushes (250 ms quiet, 2 s max wait) to ~1 POST per
+request. `payment_event_applied` carries the resulting `bookingStatus`; an oversell to `refund_pending`
+also logs `payment_oversold_refund_pending`.
+
 Invariants: logging never throws, never awaits on the request path, never sends guest PII, secrets or
 request bodies; the exporter is off unless the endpoint is set (local dev, tests); `error_logs` and
 `recordError()` are untouched and stay the owner's one-query crash view; the OTLP token is server-only.

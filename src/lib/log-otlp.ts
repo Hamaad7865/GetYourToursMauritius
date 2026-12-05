@@ -50,11 +50,16 @@ export interface OtlpRuntime {
   /** Registers a promise with the current request so the isolate outlives it. Returns false outside a request. */
   waitUntil: (promise: Promise<unknown>) => boolean;
   setTimeout: (fn: () => void, ms: number) => unknown;
+  clearTimeout: (handle: unknown) => void;
   now: () => number;
   warn: (line: string) => void;
 }
 
+/** Trailing debounce: flush once the log stream has been quiet this long… */
 export const FLUSH_DELAY_MS = 250;
+/** …but never hold the first buffered record longer than this, so one long request (the cron tick,
+ *  a notification drain) costs ~1 POST per request instead of one per quiet gap. */
+export const FLUSH_MAX_WAIT_MS = 2000;
 export const MAX_BATCH = 200;
 export const MAX_BUFFER = 1000;
 export const EXPORT_TIMEOUT_MS = 5000;
@@ -69,12 +74,45 @@ const SEVERITY: Record<OtlpLevel, { number: number; text: string }> = {
   error: { number: 17, text: 'ERROR' },
 };
 
+/** Env values are often pasted from a `export KEY="value"` snippet (Grafana's own setup page shows
+ *  them that way). Trim whitespace and one pair of matching surrounding quotes, so a quoted paste
+ *  neither disables the exporter (bad URL) nor sends `"Authorization` (401). */
+export function unquote(raw: string | undefined): string {
+  const v = (raw ?? '').trim();
+  return v.length >= 2 && (v[0] === '"' || v[0] === "'") && v[v.length - 1] === v[0]
+    ? v.slice(1, -1).trim()
+    : v;
+}
+
+/** Keys that must never leave for Grafana, wherever they appear (top level or one level nested).
+ *  Belt-and-braces: call sites already avoid PII, but e.g. client-error reports carry the IP. */
+const REDACTED_KEYS = new Set([
+  'ip',
+  'email',
+  'customeremail',
+  'customername',
+  'phone',
+  'customerphone',
+  'token',
+  'accesstoken',
+  'password',
+  'authorization',
+  'cookie',
+  'secret',
+]);
+
+export function isRedactedKey(key: string): boolean {
+  const last = key.slice(key.lastIndexOf('.') + 1).toLowerCase();
+  return REDACTED_KEYS.has(last);
+}
+
 /** Parses the W3C-baggage-style `k=v,k2=v2` (values URL-encoded) used by OTEL_EXPORTER_OTLP_HEADERS
  *  and OTEL_RESOURCE_ATTRIBUTES. Malformed pairs are skipped, never thrown. */
 export function parseKeyValueList(raw: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
-  if (!raw) return out;
-  for (const pair of raw.split(',')) {
+  const list = unquote(raw);
+  if (!list) return out;
+  for (const pair of list.split(',')) {
     const eq = pair.indexOf('=');
     if (eq <= 0) continue;
     const key = pair.slice(0, eq).trim();
@@ -94,12 +132,12 @@ export function readOtlpConfig(
   env: Record<string, string | undefined>,
   release: string | null,
 ): OtlpConfig | null {
-  const logsUrl = env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT?.trim();
-  const base = env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim();
+  const logsUrl = unquote(env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT);
+  const base = unquote(env.OTEL_EXPORTER_OTLP_ENDPOINT);
   const url = logsUrl || (base ? `${base.replace(/\/+$/, '')}/v1/logs` : '');
   if (!url || !/^https?:\/\//.test(url)) return null;
   const resource: Record<string, string> = {
-    'service.name': env.OTEL_SERVICE_NAME?.trim() || 'bellemaretours-web',
+    'service.name': unquote(env.OTEL_SERVICE_NAME) || 'bellemaretours-web',
     'deployment.environment': env.NODE_ENV || 'production',
     ...parseKeyValueList(env.OTEL_RESOURCE_ATTRIBUTES),
   };
@@ -146,6 +184,7 @@ export function toAttributes(
   const out: { key: string; value: AnyValue }[] = [];
   const add = (key: string, value: unknown) => {
     if (value === undefined || value === null || out.length >= MAX_ATTRIBUTES) return;
+    if (isRedactedKey(key)) return;
     out.push({ key, value: toAnyValue(value) });
   };
   for (const [key, value] of Object.entries(properties)) {
@@ -212,7 +251,7 @@ export interface OtlpExporter {
 
 export function createOtlpExporter(config: OtlpConfig, runtime: OtlpRuntime): OtlpExporter {
   let buffer: OtlpInputRecord[] = [];
-  let scheduled = false;
+  let pending: { timer: unknown; firstAt: number; resolve: () => void } | null = null;
   let dropped = 0;
   let lastWarn = -Infinity;
 
@@ -251,28 +290,44 @@ export function createOtlpExporter(config: OtlpConfig, runtime: OtlpRuntime): Ot
     } catch (error) {
       warn(error instanceof Error ? `${error.name}: ${error.message}` : 'OTLP export failed');
     } finally {
-      if (timer !== undefined) clearTimeout(timer as ReturnType<typeof setTimeout>);
+      if (timer !== undefined) runtime.clearTimeout(timer);
     }
   };
 
   const flush = async (): Promise<void> => {
-    scheduled = false;
+    const owed = pending;
+    if (owed) {
+      runtime.clearTimeout(owed.timer);
+      pending = null;
+    }
     while (buffer.length > 0) {
       const batch = buffer.slice(0, MAX_BATCH);
       buffer = buffer.slice(MAX_BATCH);
       await send(batch);
     }
+    owed?.resolve();
   };
 
-  const schedule = (delay: number) => {
-    if (scheduled) return;
-    scheduled = true;
-    const done = new Promise<void>((resolve) => {
-      runtime.setTimeout(() => {
-        flush().then(resolve, resolve);
-      }, delay);
+  const fire = () => {
+    flush().catch(() => undefined);
+  };
+
+  const schedule = (full: boolean) => {
+    const now = runtime.now();
+    if (pending) {
+      // Restart the quiet-period timer, capped at FLUSH_MAX_WAIT_MS after the first buffered record.
+      runtime.clearTimeout(pending.timer);
+      const left = full ? 0 : Math.min(FLUSH_DELAY_MS, pending.firstAt + FLUSH_MAX_WAIT_MS - now);
+      pending.timer = runtime.setTimeout(fire, Math.max(0, left));
+      return;
+    }
+    let resolve!: () => void;
+    const done = new Promise<void>((r) => {
+      resolve = r;
     });
+    pending = { timer: runtime.setTimeout(fire, full ? 0 : FLUSH_DELAY_MS), firstAt: now, resolve };
     try {
+      // The flush outlives the response; this keeps the isolate alive until the POST lands.
       runtime.waitUntil(done);
     } catch {
       /* outside a request — the timer still fires where the runtime allows it */
@@ -288,7 +343,7 @@ export function createOtlpExporter(config: OtlpConfig, runtime: OtlpRuntime): Ot
           buffer = buffer.slice(over);
           dropped += over;
         }
-        schedule(buffer.length >= MAX_BATCH ? 0 : FLUSH_DELAY_MS);
+        schedule(buffer.length >= MAX_BATCH);
       } catch {
         /* never throw from logging */
       }

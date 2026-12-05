@@ -389,8 +389,8 @@ though Cloudflare Pages keeps no logs of its own.
    Create a token there when it asks. The page then shows two values:
    `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS`.
 3. Cloudflare → Workers & Pages → the Pages project → **Settings → Variables and Secrets** →
-   Production. Add both, **as secrets**, pasted exactly as Grafana shows them (the headers value
-   starts with `Authorization=Basic%20`). Optionally add `OTEL_RESOURCE_ATTRIBUTES` =
+   Production. Add both, **as secrets**, pasted as Grafana shows them, with or without the quotes (the
+   headers value starts with `Authorization=Basic%20`). Optionally add `OTEL_RESOURCE_ATTRIBUTES` =
    `deployment.environment=production` (and `=sandbox` on the sandbox project).
 4. Redeploy (any push to `main`, or Retry deployment on the latest one). Logs appear within a minute.
 5. _Optional — the cron Worker:_ Cloudflare → Workers & Pages → **Observability → Destinations** →
@@ -413,8 +413,9 @@ though Cloudflare Pages keeps no logs of its own.
 - **Nothing shows up?** Check the two secrets are on the **Production** environment and that you
   redeployed. A wrong token doesn't break the site — the app just logs `otlp_export_failed` (visible in
   `wrangler pages deployment tail`) once a minute.
-- **No personal data is sent**: booking refs, ids, amounts and statuses only — never names, emails,
-  phone numbers or card details.
+- **What is sent:** booking refs, ids, amounts, statuses and timings. Names, emails, phone numbers,
+  IP addresses, tokens and card details are never sent (the exporter also strips those keys as a
+  safety net). Error messages are sent as-is and can contain internal technical detail.
 - Removing the two secrets switches it off; nothing else changes.
 
 ---

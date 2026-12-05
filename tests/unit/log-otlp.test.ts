@@ -4,6 +4,7 @@ import {
   buildOtlpPayload,
   createOtlpExporter,
   FLUSH_DELAY_MS,
+  FLUSH_MAX_WAIT_MS,
   MAX_BATCH,
   MAX_BUFFER,
   MAX_STRING,
@@ -144,6 +145,7 @@ describe('createOtlpExporter', () => {
       fetch: fetchMock,
       waitUntil,
       setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
       now: () => Date.now(),
       warn,
     });
@@ -206,5 +208,78 @@ describe('createOtlpExporter', () => {
     exporter.push(rec());
     await exporter.flush();
     expect(warn.mock.calls[0]![0]).toContain('401');
+  });
+});
+
+describe('privacy and paste-robustness', () => {
+  it('drops personal-data keys before export, top level and nested', () => {
+    const keys = toAttributes({
+      ip: '1.2.3.4',
+      customerEmail: 'a@b.c',
+      report: { message: 'x', email: 'a@b.c', ip: '5.6.7.8' },
+      Authorization: 'Basic x',
+      ref: 'BMT-1',
+    }).map((a) => a.key);
+    expect(keys).toEqual(['report.message', 'ref']);
+  });
+
+  it('accepts env values pasted with surrounding quotes', () => {
+    const c = readOtlpConfig(
+      {
+        OTEL_EXPORTER_OTLP_ENDPOINT: ' "https://otlp.example/otlp" ',
+        OTEL_EXPORTER_OTLP_HEADERS: '"Authorization=Basic%20abc"',
+      },
+      null,
+    );
+    expect(c?.url).toBe('https://otlp.example/otlp/v1/logs');
+    expect(c?.headers).toEqual({ Authorization: 'Basic abc' });
+  });
+});
+
+describe('flush debounce', () => {
+  function make() {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    const waitUntil = vi.fn(() => true);
+    const exporter = createOtlpExporter(config, {
+      fetch: fetchMock as unknown as typeof fetch,
+      waitUntil,
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+      now: () => Date.now(),
+      warn: () => {},
+    });
+    return { exporter, fetchMock, waitUntil };
+  }
+
+  it('sends one POST for a steady trickle inside the max wait', async () => {
+    vi.useFakeTimers();
+    try {
+      const { exporter, fetchMock, waitUntil } = make();
+      for (let i = 0; i < 6; i++) {
+        exporter.push(rec());
+        await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS - 50);
+      }
+      expect(fetchMock).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(waitUntil).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('never holds the first record longer than the max wait', async () => {
+    vi.useFakeTimers();
+    try {
+      const { exporter, fetchMock } = make();
+      const step = FLUSH_DELAY_MS - 50;
+      for (let t = 0; t <= FLUSH_MAX_WAIT_MS + step; t += step) {
+        exporter.push(rec());
+        await vi.advanceTimersByTimeAsync(step);
+      }
+      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
