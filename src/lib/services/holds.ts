@@ -1,5 +1,6 @@
 import type { ServiceContext } from './context';
 import { callRpc } from './rpc';
+import { getLog } from '@/lib/log';
 import { holdResultSchema, type CreateHoldInput, type HoldResult } from '@/lib/validation/booking';
 
 /**
@@ -27,5 +28,13 @@ export async function createHold(
     // browser that lost it lost it for good. See resolveCustomRoute in ./bookings.ts for the read.
     itinerary: input.itinerary ?? null,
   });
-  return holdResultSchema.parse(data);
+  const hold = holdResultSchema.parse(data);
+  getLog('bookings').info('hold_created', {
+    holdId: hold.holdId,
+    quantity: hold.quantity,
+    expiresAt: hold.expiresAt,
+    occurrenceId: input.occurrenceId,
+    signedIn: Boolean(userId),
+  });
+  return hold;
 }

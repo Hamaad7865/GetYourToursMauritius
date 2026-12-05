@@ -3,6 +3,9 @@ import type { Database } from '@/lib/supabase/types';
 import type { PaymentEvent, PaymentProvider } from './types';
 import { bookingRefFromMerchantTransactionId } from './merchant-ref';
 import { reconcilePaymentEvent, resolveBookingRef } from './reconcile';
+import { getLog } from '@/lib/log';
+
+const plog = getLog('payments');
 
 export interface PaymentWebhookInput {
   rawBody: string;
@@ -43,7 +46,7 @@ export async function processPaymentWebhook(
       // Nothing was written (incomplete settled payload) — the sync poll / sweep will re-query
       // the status endpoint, whose payload is complete. Still ACK 200: a provider retry would
       // resend the same incomplete body.
-      console.error('[webhook] settled event quarantined', {
+      plog.error('webhook_settled_quarantined', {
         merchantTransactionId,
         outcome: reconciled.outcome,
       });
@@ -53,10 +56,7 @@ export async function processPaymentWebhook(
     // Only worth a log when a signature WAS present (HMAC was attempted and failed → likely a
     // PEACH_WEBHOOK_SECRET / PEACH_WEBHOOK_URL mismatch). An unsigned webhook just uses path 2.
     if (headers['x-webhook-signature']) {
-      console.warn(
-        '[webhook] HMAC verify failed, falling back to re-query:',
-        hmacErr instanceof Error ? hmacErr.message : hmacErr,
-      );
+      plog.warn('webhook_hmac_verify_failed', { err: hmacErr });
     }
   }
 
@@ -105,10 +105,7 @@ export async function processPaymentWebhook(
     const event = await provider.getCheckoutStatus(checkoutId);
     await reconcilePaymentEvent(admin, event);
   } catch (err) {
-    console.warn(
-      '[webhook] background reconcile failed:',
-      err instanceof Error ? err.message : err,
-    );
+    plog.warn('webhook_background_reconcile_failed', { err });
   }
 }
 

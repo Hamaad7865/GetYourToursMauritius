@@ -52,6 +52,9 @@ import { SITE } from '@/lib/seo/site';
 import type { TourDetail, TourSummary } from '@/lib/validation/tours';
 import { IconStar } from '@/components/ui/icons';
 import { CustomizeTourButton } from '@/components/planner/assistant/CustomizeTourButton';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('site');
 
 export const runtime = 'edge';
 
@@ -66,7 +69,7 @@ const loadActivity = cache(async (slug: string): Promise<TourDetail | null> => {
     // returns 500, which is retried and keeps the URL in the index. /activities/* is uncached and
     // every slug is in the sitemap, so collapsing the two would 404 the whole money-page family at
     // once. (Also fixes generateMetadata, which cannot tell the cases apart either.)
-    console.error('[activity] fetch failed', error);
+    slog.error('activity_fetch_failed', { err: error });
     throw error;
   }
 });
@@ -80,7 +83,7 @@ async function loadRelated(activity: TourDetail): Promise<TourSummary[]> {
     });
     return relatedActivities(items, activity.slug, 6);
   } catch (error) {
-    console.error('[activity] related fetch failed', error);
+    slog.error('activity_related_fetch_failed', { err: error });
     return [];
   }
 }

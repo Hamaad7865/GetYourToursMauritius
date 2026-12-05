@@ -3,6 +3,9 @@ import type { ServiceContext } from './context';
 import { callRpc } from './rpc';
 import { reconcilePaymentEvent } from '@/lib/payments/reconcile';
 import { enqueueReviewInvites as enqueueReviewInvitesRpc } from './reviews';
+import { getLog } from '@/lib/log';
+
+const mlog = getLog('cron');
 
 const maintenanceResultSchema = z.object({
   holdsExpired: z.number().int(),
@@ -199,7 +202,7 @@ export async function reconcilePaymentsPending(
         // was written; the next sweep re-queries. Counted as errored so a persistent one is visible
         // in the summary, not silently filed under "payment failed".
         result.errored += 1;
-        console.error('payment reconcile sweep: settled event quarantined', {
+        mlog.error('reconcile_sweep_quarantined', {
           ref: candidate.ref,
           outcome: reconciled.outcome,
         });
@@ -208,7 +211,7 @@ export async function reconcilePaymentsPending(
     } catch (error) {
       // No PII / secrets — only the booking ref (already in logs/URLs) + a short message.
       result.errored += 1;
-      console.error('payment reconcile sweep: candidate failed', {
+      mlog.error('reconcile_sweep_candidate_failed', {
         ref: candidate.ref,
         error: error instanceof Error ? error.message : 'unknown error',
       });
@@ -310,13 +313,13 @@ export async function reconcileLateCaptures(
         const reconciled = await reconcilePaymentEvent(admin, event);
         if (reconciled.outcome.startsWith('quarantined:') || !reconciled.found) {
           result.errored += 1;
-          console.error('late capture sweep: capture not recorded', {
+          mlog.error('late_capture_not_recorded', {
             paymentId: row.id,
             outcome: reconciled.found ? reconciled.outcome : 'payment_not_found',
           });
         } else {
           result.recorded += 1;
-          console.warn('late capture sweep: recorded a capture no other path caught', {
+          mlog.warn('late_capture_recorded', {
             paymentId: row.id,
             purpose: row.purpose,
           });
@@ -325,7 +328,7 @@ export async function reconcileLateCaptures(
       }
     } catch (err) {
       result.errored += 1;
-      console.error('late capture sweep: candidate failed', {
+      mlog.error('late_capture_candidate_failed', {
         paymentId: row.id,
         error: err instanceof Error ? err.message : 'unknown error',
       });

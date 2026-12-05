@@ -145,7 +145,17 @@ For the cron, the reply codes are diagnostic on their own:
 | Nothing at all       | Not deployed, or it has no schedule                         |
 
 **Blind to:** anything older than the stream. This is a live tail, not history — that is what
-`error_logs` and Logpush are for.
+`error_logs` and Grafana are for.
+
+### 1.4b Grafana (history for every log line)
+
+When `OTEL_EXPORTER_OTLP_ENDPOINT` + `OTEL_EXPORTER_OTLP_HEADERS` are set on Pages, every `info`+ line
+is also shipped to Grafana Cloud over OTLP (`src/lib/log.ts` → `src/lib/log-otlp.ts`), 14 days kept.
+Same `event` names as the tail; each line also carries its logger `category` (the OTLP scope:
+`bmt`, `bmt.payments`, `bmt.bookings`, `bmt.cron`, …) and — inside any `apiHandler` route — the
+request's `requestId`/`route`/`method`, so `| requestId="…"` shows one request end to end. Owner setup
+and ready-made queries: `operations.md` → "Logs in Grafana". If lines are missing, tail for
+`otlp_export_failed` (bad token / endpoint) — export failures are swallowed and never affect a request.
 
 ### 1.5 The browser
 

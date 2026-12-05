@@ -3,6 +3,9 @@ import { searchActivities } from '@/lib/services/activities';
 import { getLocale } from '@/lib/i18n/server';
 import type { SearchToursQuery, TourSummary } from '@/lib/validation/tours';
 import type { Locale } from '@/lib/i18n/config';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('seo');
 
 /**
  * Featured bookable activities for an SEO landing page.
@@ -24,7 +27,7 @@ export async function featuredActivities(
       const { items } = await searchActivities(ctx, { ...query, page: 1, pageSize: limit });
       return items;
     } catch (error) {
-      console.error('[landing] catalogue fetch failed', error);
+      slog.error('landing_catalogue_fetch_failed', { err: error });
       return [];
     }
   };
@@ -95,7 +98,7 @@ export async function activitiesBySlug(
     const bySlug = new Map(items.map((a) => [a.slug, a]));
     return slugs.flatMap((slug) => bySlug.get(slug) ?? []).slice(0, limit);
   } catch (error) {
-    console.error('[landing] tours-by-slug fetch failed', error);
+    slog.error('landing_tours_by_slug_fetch_failed', { err: error });
     return [];
   }
 }
@@ -128,7 +131,7 @@ export async function belleMareActivityGroups(): Promise<ActivityGroup[]> {
       const { items } = await searchActivities(ctx, { ...query, page: 1, pageSize: 100 });
       return items;
     } catch (error) {
-      console.error('[landing] belle mare catalogue fetch failed', error);
+      slog.error('landing_belle_mare_fetch_failed', { err: error });
       return [];
     }
   };

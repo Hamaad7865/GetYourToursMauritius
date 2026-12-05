@@ -5,6 +5,9 @@ import { requireAccount } from '@/lib/http/auth';
 import { buildServiceContext } from '@/lib/http/context';
 import { createServiceRoleClient } from '@/lib/supabase/admin';
 import { eraseAccountData } from '@/lib/services/account';
+import { getLog } from '@/lib/log';
+
+const glog = getLog('gdpr');
 
 export const runtime = 'edge';
 
@@ -31,11 +34,11 @@ export const POST = apiHandler(async (req) => {
     // item 9). Ban the user so refresh tokens die and new sign-ins are refused, and answer honestly:
     // 202 deleted:false pending:true. Retrying the endpoint re-attempts the removal (the erasure is
     // idempotent), and the ban keeps the account inert meanwhile.
-    console.error('gdpr_auth_delete_failed', error.message);
+    glog.error('gdpr_auth_delete_failed', { message: error.message });
     const { error: banError } = await admin.auth.admin.updateUserById(user.id, {
       ban_duration: '87600h',
     });
-    if (banError) console.error('gdpr_auth_ban_failed', banError.message);
+    if (banError) glog.error('gdpr_auth_ban_failed', { message: banError.message });
     return jsonOk({ deleted: false, pending: true }, { status: 202 });
   }
 

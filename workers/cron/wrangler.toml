@@ -22,6 +22,19 @@ crons = ["*/2 * * * *", "*/5 * * * *"]
 enabled = true
 head_sampling_rate = 1
 
+# OpenTelemetry export to Grafana Cloud (Cloudflare-native — no code in the Worker). OWNER, one-time:
+#   1. Cloudflare dashboard → Workers & Pages → Observability → Destinations → Add destination:
+#      name `grafana-logs`, type Logs, endpoint https://otlp-gateway-<REGION>.grafana.net/otlp/v1/logs,
+#      header  Authorization = Basic <same base64 value as the Pages OTEL_EXPORTER_OTLP_HEADERS>.
+#   2. THEN uncomment the block below and push. Do NOT uncomment before step 1: a deploy that names a
+#      destination which doesn't exist yet can fail, and that would fail the release.
+#   Full walkthrough: docs/handbook/operations.md → "Logs in Grafana".
+# [observability.logs]
+# enabled = true
+# head_sampling_rate = 1
+# persist = true                  # keep the 7-day Cloudflare copy too
+# destinations = ["grafana-logs"]
+
 [vars]
 # Public base URL of the live site. Change this if the domain changes. release.yml asserts this
 # matches the CANONICAL_HOST repository variable before deploying, so a stale value here fails the

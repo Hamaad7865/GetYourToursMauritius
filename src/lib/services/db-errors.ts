@@ -9,6 +9,9 @@ import {
   SoldOutError,
   ValidationError,
 } from './errors';
+import { getLog } from '@/lib/log';
+
+const dlog = getLog('db');
 
 /**
  * Maps a Postgres exception raised by an `api_*` / booking RPC onto a typed
@@ -225,6 +228,6 @@ export function mapDbError(error: unknown): never {
     throw new NotFoundError('Not found');
   }
 
-  console.error('[db] unmapped database error', message);
+  dlog.error('db_unmapped_error', { message });
   throw new ProviderError('Database error');
 }

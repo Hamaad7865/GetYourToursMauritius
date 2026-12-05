@@ -9,6 +9,9 @@ import {
   summarizeInboundMessages,
   verifyMetaSignature,
 } from '@/lib/whatsapp/webhook';
+import { getLog } from '@/lib/log';
+
+const wlog = getLog('whatsapp');
 
 export const runtime = 'edge';
 
@@ -76,7 +79,7 @@ export const POST = apiHandler(async (req) => {
     payload = JSON.parse(rawBody);
   } catch {
     // Signed-but-unparseable: a retry would resend the same body, so ack and drop it.
-    console.error('[whatsapp-webhook] signed body was not valid JSON');
+    wlog.error('whatsapp_webhook_invalid_json');
   }
 
   const lines = summarizeInboundMessages(payload);
@@ -95,22 +98,16 @@ export const POST = apiHandler(async (req) => {
             text: lines.join('\n'),
           });
         } catch (err) {
-          console.error(
-            '[whatsapp-webhook] telegram forward failed:',
-            err instanceof Error ? err.message : err,
-          );
+          wlog.error('whatsapp_telegram_forward_failed', { err });
         }
       });
     } catch (err) {
-      console.error(
-        '[whatsapp-webhook] could not schedule telegram forward:',
-        err instanceof Error ? err.message : err,
-      );
+      wlog.error('whatsapp_telegram_forward_schedule_failed', { err });
     }
   } else if (lines.length > 0) {
     // Messages arrived but no Telegram destination is configured — log them so they are at least
     // recoverable from the request logs instead of vanishing.
-    console.error('[whatsapp-webhook] inbound message with no Telegram forward configured', {
+    wlog.error('whatsapp_inbound_unforwarded', {
       count: lines.length,
     });
   }

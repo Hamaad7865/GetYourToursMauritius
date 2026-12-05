@@ -525,6 +525,16 @@ catches this; don't delete it.
 `spawn npx ENOENT`. **A green `next build` does not prove the deployable bundle builds.** CI is the only
 trustworthy gate. Don't spend an afternoon assuming your code broke it.
 
+### Keep `instrumentation.ts`'s imports tiny — it is inlined into every edge function
+
+next-on-pages aborts with `A duplicated identifier has been detected in the same function file` when a
+module reachable from `instrumentation.ts` gets webpack-chunked (hit 2026-07-30 via `error-log.ts` →
+supabase-js). Everything it reaches must stay a near-leaf: `src/lib/error-log.ts` (zero imports),
+`src/lib/log.ts` (only `@logtape/logtape` + zero-import leaves) and `src/lib/log-otlp.ts` (zero imports;
+a test enforces it). That is why the Grafana exporter is hand-written OTLP/JSON instead of the
+OpenTelemetry SDK — don't "upgrade" it to `@opentelemetry/*` or `@logtape/otel`. Never log through
+`log` from `error-log.ts`, and never log guest personal data: log lines leave for Grafana.
+
 ### Don't delete `.npmrc`
 
 `legacy-peer-deps=true` is load-bearing: `@cloudflare/next-on-pages` caps its peer dep at `next <=

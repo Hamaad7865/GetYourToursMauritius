@@ -20,6 +20,9 @@ import type { Locale } from '@/lib/i18n/config';
 import { SITE, OG_IMAGE } from '@/lib/seo/site';
 import type { HomePicks } from '@/lib/validation/home-picks';
 import type { TourSummary } from '@/lib/validation/tours';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('site');
 
 export const runtime = 'edge';
 
@@ -65,7 +68,7 @@ async function getActivities(locale: Locale): Promise<TourSummary[]> {
     // gallery (up to 20). Dropping the rest keeps them out of the HTML sent to every visitor.
     return items.map((a) => ({ ...a, images: a.heroImage ? [] : a.images.slice(0, 1) }));
   } catch (error) {
-    console.error('[home] catalogue fetch failed', error);
+    slog.error('home_catalogue_fetch_failed', { err: error });
     return [];
   }
 }
@@ -75,7 +78,7 @@ async function getPicks(locale: Locale): Promise<HomePicks | null> {
   try {
     return await homePicks(publicServiceContext(locale));
   } catch (error) {
-    console.error('[home] picks fetch failed', error);
+    slog.error('home_picks_fetch_failed', { err: error });
     return null;
   }
 }

@@ -10,6 +10,9 @@ import {
   type SendEmailHookPayload,
 } from '@/lib/auth-emails/hook';
 import { renderAuthEmail, type AuthEmailKind } from '@/lib/auth-emails/templates';
+import { getLog } from '@/lib/log';
+
+const alog = getLog('auth_email');
 
 export const runtime = 'edge';
 
@@ -63,7 +66,7 @@ export const POST = apiHandler(async (req) => {
   if (!kind || !payload.user.email) {
     // An auth flow we didn't anticipate: failing is BETTER than 200-ing — a 200 tells Supabase the
     // email was sent, and the customer waits forever for mail that never existed.
-    console.error('[auth-email] unhandled hook payload', {
+    alog.error('auth_email_unhandled_payload', {
       actionType,
       hasEmail: Boolean(payload.user.email),
     });
@@ -123,7 +126,7 @@ export const POST = apiHandler(async (req) => {
       // Cloudflare replaces a Function's 502 with its own HTML gateway page (see ProviderError in
       // src/lib/services/errors.ts), so the JSON body would never reach the caller.
       const detail = await res.text().catch(() => '');
-      console.error('[auth-email] resend send failed', {
+      alog.error('auth_email_send_failed', {
         status: res.status,
         kind: mail.kind,
         detail: detail.slice(0, 200),

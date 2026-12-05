@@ -27,6 +27,9 @@ import { getLocale, getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/i18n/routing';
 import type { Locale } from '@/lib/i18n/config';
 import type { TourSummary } from '@/lib/validation/tours';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('site');
 
 // One array per locale, and the SAME array feeds the visible accordion and the FAQPage JSON-LD, so
 // the two never drift (rich-result eligible) and /fr/activities no longer serves English FAQ data.
@@ -160,7 +163,7 @@ async function loadResults(params: BrowseParams): Promise<{ items: TourSummary[]
     });
     return result;
   } catch (error) {
-    console.error('[browse] catalogue fetch failed', error);
+    slog.error('browse_catalogue_fetch_failed', { err: error });
     return { items: [], total: 0 };
   }
 }

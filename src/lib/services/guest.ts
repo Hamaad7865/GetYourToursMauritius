@@ -7,6 +7,9 @@ import { guestLinkOpenPath } from '@/lib/guest/link-cookie';
 import { guestLinkTokenMatches, mintGuestLinkToken } from '@/lib/guest/link-token';
 import type { ServiceContext } from './context';
 import { NotFoundError, RateLimitError } from './errors';
+import { getLog } from '@/lib/log';
+
+const glog = getLog('guest');
 
 /**
  * Guest checkout: a visitor books and pays with a Supabase anonymous sign-in instead of an account.
@@ -218,7 +221,7 @@ export async function guestBookingUrl(ctx: ServiceContext, ref: string): Promise
     return `${SITE.url}${guestLinkOpenPath(target.ref, token, target.locale)}`;
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'unknown';
-    console.error(`guest link lookup failed: ref=${ref} reason=${reason}`);
+    glog.error('guest_link_lookup_failed', { ref, reason });
     return null;
   }
 }

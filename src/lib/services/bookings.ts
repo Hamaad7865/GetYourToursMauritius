@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ServiceContext } from './context';
 import { callRpc } from './rpc';
+import { getLog } from '@/lib/log';
 import { NotFoundError, ValidationError } from './errors';
 import {
   bookingSchema,
@@ -165,6 +166,8 @@ async function resolveBookingInputs(
   return { itinerary, pricingMode: parsed.pricingMode ?? null };
 }
 
+const blog = getLog('bookings');
+
 export async function createBooking(
   ctx: ServiceContext,
   input: CreateBookingInput,
@@ -218,7 +221,21 @@ export async function createBooking(
     // already parsed this from the checkout request's language cookie.
     locale: ctx.locale,
   });
-  return bookingSchema.parse(data);
+  const booking = bookingSchema.parse(data);
+  // Ids and money only — never the guest's name/email/phone (these lines leave for Grafana).
+  blog.info('booking_created', {
+    ref: booking.ref,
+    status: booking.status,
+    paymentState: booking.paymentState,
+    totalEur: booking.totalEur,
+    currency: booking.currency,
+    source: booking.source,
+    items: booking.items.length,
+    occurrenceId: input.occurrenceId,
+    holdId: input.holdId ?? null,
+    signedIn: Boolean(actorUserId),
+  });
+  return booking;
 }
 
 export async function getBookingStatus(ctx: ServiceContext, ref: string): Promise<Booking> {
@@ -244,7 +261,9 @@ export type CancelResult = z.infer<typeof cancelResultSchema>;
  */
 export async function cancelBooking(ctx: ServiceContext, ref: string): Promise<CancelResult> {
   const data = await callRpc(ctx, 'api_cancel_booking', { ref });
-  return cancelResultSchema.parse(data);
+  const result = cancelResultSchema.parse(data);
+  blog.info('booking_cancelled', { ...result });
+  return result;
 }
 
 const releaseResultSchema = z.object({
@@ -268,7 +287,9 @@ export async function releasePendingBooking(
   ref: string,
 ): Promise<ReleaseResult> {
   const data = await callRpc(ctx, 'api_release_pending_booking', { ref });
-  return releaseResultSchema.parse(data);
+  const result = releaseResultSchema.parse(data);
+  blog.info('booking_released', { ...result });
+  return result;
 }
 
 const rescheduleResultSchema = z.object({
@@ -293,5 +314,7 @@ export async function rescheduleBooking(
   occurrenceId: string,
 ): Promise<RescheduleResult> {
   const data = await callRpc(ctx, 'api_reschedule_booking', { ref, occurrenceId });
-  return rescheduleResultSchema.parse(data);
+  const result = rescheduleResultSchema.parse(data);
+  blog.info('booking_rescheduled', { ...result });
+  return result;
 }

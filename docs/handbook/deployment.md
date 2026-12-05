@@ -434,9 +434,10 @@ only stays safe if the old code can still run against the (now slightly ahead) s
   `scripts/release/verify-health.mjs` to confirm a deploy actually landed.
 - **`x-request-id`** on every API response. It's also on the log line for that request and on any error
   shown to the user — so a customer-reported error id maps to exactly what failed.
-- **Logs** are one JSON line per event, captured by Cloudflare. `npx wrangler tail`, Workers Logs, or
-  Logpush (which the owner must enable to retain/search them for the Pages app; the cron Worker's
-  Workers Logs are already on).
+- **Logs** are one JSON line per event (`src/lib/log.ts`, LogTape), captured live by Cloudflare
+  (`npx wrangler tail`) and — when the `OTEL_EXPORTER_OTLP_*` secrets are set on Pages — shipped to
+  Grafana Cloud over OpenTelemetry. See `operations.md` → "Logs in Grafana". The cron Worker's Workers
+  Logs are on; its Grafana export is a Cloudflare destination (`workers/cron/wrangler.toml`).
 - **Server crashes** anywhere in the App Router are captured by `instrumentation.ts`.
 - **Browser crashes** POST to `/api/v1/client-errors` and appear in the logs as `client_error`.
 - **`error_logs`** — the durable copy. Every one of the above (plus failed cron steps) also writes a

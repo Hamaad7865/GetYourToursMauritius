@@ -4,6 +4,9 @@ import { createServiceRoleClient } from '@/lib/supabase/admin';
 import { verifyAccessToken } from '@/lib/http/auth';
 import { userServiceContext } from '@/lib/http/context';
 import { eraseAccountData } from '@/lib/services/account';
+import { getLog } from '@/lib/log';
+
+const glog = getLog('gdpr');
 
 export interface DeleteAccountResult {
   ok: boolean;
@@ -50,10 +53,9 @@ export async function deleteMyAccount(accessToken: string): Promise<DeleteAccoun
     await eraseAccountData(userServiceContext(accessToken), userId, email);
   } catch (eraseError) {
     // Non-PII: log the code/message only, never the user's email.
-    console.error(
-      'gdpr_erase_failed',
-      eraseError instanceof Error ? eraseError.message : String(eraseError),
-    );
+    glog.error('gdpr_erase_failed', {
+      message: eraseError instanceof Error ? eraseError.message : String(eraseError),
+    });
     return { ok: false, error: 'erase_failed' };
   }
 
@@ -64,11 +66,11 @@ export async function deleteMyAccount(accessToken: string): Promise<DeleteAccoun
   const admin = createServiceRoleClient();
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) {
-    console.error('gdpr_auth_delete_failed', deleteError.message);
+    glog.error('gdpr_auth_delete_failed', { message: deleteError.message });
     const { error: banError } = await admin.auth.admin.updateUserById(userId, {
       ban_duration: '87600h',
     });
-    if (banError) console.error('gdpr_auth_ban_failed', banError.message);
+    if (banError) glog.error('gdpr_auth_ban_failed', { message: banError.message });
     return { ok: true, pending: true };
   }
 

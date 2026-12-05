@@ -9,6 +9,9 @@ import { areas } from '@/lib/content/areas';
 import { ATTRACTION_MERGED_INTO } from '@/lib/content/attraction-merges';
 import { LOCALES } from '@/lib/i18n/config';
 import { localeAlternates, localePath } from '@/lib/i18n/routing';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('seo');
 
 export const runtime = 'edge';
 
@@ -118,7 +121,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (items.length < pageSize - CATALOGUE_HIDDEN_SLUGS.length) break;
     }
   } catch (error) {
-    console.error('[sitemap] catalogue fetch failed', error);
+    slog.error('sitemap_catalogue_fetch_failed', { err: error });
   }
 
   let attractionRoutes: MetadataRoute.Sitemap = [];
@@ -131,7 +134,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         bilingual(`/attractions/${place.id}`, { changeFrequency: 'monthly', priority: 0.6 }),
       );
   } catch (error) {
-    console.error('[sitemap] places fetch failed', error);
+    slog.error('sitemap_places_fetch_failed', { err: error });
   }
 
   return [

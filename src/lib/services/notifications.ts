@@ -32,6 +32,9 @@ import { renderLeadEnquiryEmail } from '@/lib/email/lead-enquiry';
 import { INVOICE_BUSINESS } from '@/lib/invoice/business';
 import { SITE } from '@/lib/seo/site';
 import { getServerEnv } from '@/lib/config/env';
+import { getLog } from '@/lib/log';
+
+const nlog = getLog('notifications');
 
 const claimedSchema = z.array(
   z.object({
@@ -160,9 +163,11 @@ async function enrichBookingConfirmation(
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'pdf render failed';
-    console.error(
-      `invoice PDF render failed: id=${message.id} ref=${model.invoiceNumber} reason=${reason}`,
-    );
+    nlog.error('invoice_pdf_render_failed', {
+      id: message.id,
+      invoiceNumber: model.invoiceNumber,
+      reason,
+    });
   }
   if (attachments.length) message.attachments = attachments;
 }
@@ -744,17 +749,23 @@ export async function drainNotifications(
       }
       await provider.send(message);
       await callRpc(ctx, 'mark_notification', { id: message.id, result: 'sent' });
+      nlog.info('notification_sent', { id: message.id, template: message.template });
       sent += 1;
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'send failed';
       // One-line, secret-free signal so a misconfigured provider (e.g. notifications_not_configured)
       // is loud in the logs instead of a silent black-hole. Only ids + the error message are logged.
-      console.error(
-        `notification send failed: id=${message.id} template=${message.template} reason=${reason}`,
-      );
+      nlog.error('notification_send_failed', {
+        id: message.id,
+        template: message.template,
+        reason,
+      });
       await callRpc(ctx, 'mark_notification', { id: message.id, result: 'failed', error: reason });
       failed += 1;
     }
+  }
+  if (messages.length > 0) {
+    nlog.info('notifications_drained', { processed: messages.length, sent, failed });
   }
   return { processed: messages.length, sent, failed };
 }

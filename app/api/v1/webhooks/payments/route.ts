@@ -6,6 +6,9 @@ import { getPaymentProvider } from '@/lib/payments';
 import { extractWebhookFields } from '@/lib/payments/peach';
 import { processPaymentWebhook } from '@/lib/payments/webhook';
 import { createServiceRoleClient } from '@/lib/supabase/admin';
+import { getLog } from '@/lib/log';
+
+const plog = getLog('payments');
 
 export const runtime = 'edge';
 
@@ -50,13 +53,10 @@ export const POST = apiHandler(async (req) => {
         }),
       );
     } catch (err) {
-      console.warn(
-        '[webhook] could not schedule background reconcile:',
-        err instanceof Error ? err.message : err,
-      );
+      plog.warn('webhook_reconcile_schedule_failed', { err });
     }
   } else {
-    console.warn('[webhook] notification without a merchantTransactionId; acknowledging');
+    plog.warn('webhook_missing_merchant_transaction_id');
   }
 
   return jsonOk({ received: true });

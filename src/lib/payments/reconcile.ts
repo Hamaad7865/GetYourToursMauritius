@@ -143,7 +143,14 @@ export async function reconcilePaymentEvent(
   event: PaymentEvent,
 ): Promise<ReconcileResult> {
   const bookingRef = await resolveBookingRef(admin, event.merchantTransactionId, event.bookingRef);
-  if (!bookingRef) return { found: false, confirmed: false, outcome: event.outcome };
+  if (!bookingRef) {
+    log.warn('payment_event_unmatched', {
+      reason: 'no_booking_ref',
+      outcome: event.outcome,
+      merchantTransactionId: event.merchantTransactionId,
+    });
+    return { found: false, confirmed: false, outcome: event.outcome };
+  }
 
   const { data: booking, error: bookingErr } = await admin
     .from('bookings')
@@ -151,7 +158,14 @@ export async function reconcilePaymentEvent(
     .eq('ref', bookingRef)
     .maybeSingle();
   if (bookingErr) throw new Error(bookingErr.message); // transient → caller returns 5xx → provider retries
-  if (!booking) return { found: false, confirmed: false, outcome: event.outcome };
+  if (!booking) {
+    log.warn('payment_event_unmatched', {
+      reason: 'no_booking',
+      bookingRef,
+      outcome: event.outcome,
+    });
+    return { found: false, confirmed: false, outcome: event.outcome };
+  }
 
   // Bind the event to the payment row that OWNS it, not merely the booking's newest row.
   //
@@ -177,7 +191,14 @@ export async function reconcilePaymentEvent(
       ? (candidates.find((r) => r.provider_checkout_id === checkoutId) ??
         candidates.find((r) => r.prev_provider_checkout_id === checkoutId))
       : undefined) ?? candidates[0];
-  if (!payment) return { found: false, confirmed: false, outcome: event.outcome };
+  if (!payment) {
+    log.warn('payment_event_unmatched', {
+      reason: 'no_payment',
+      bookingRef,
+      outcome: event.outcome,
+    });
+    return { found: false, confirmed: false, outcome: event.outcome };
+  }
 
   // What the card was ASKED to pay. Legacy/EUR-era rows carry no charge record; for those the ledger
   // IS the charge, which was the pre-MUR invariant. Post-cutover this can never be null: the pin
@@ -381,5 +402,16 @@ export async function reconcilePaymentEvent(
     }
   }
 
+  log.info('payment_event_applied', {
+    bookingRef,
+    outcome: event.outcome,
+    confirmed: fullyPaid,
+    creditedMinor: amountMinor,
+    ledgerCurrency,
+    settledMinor: event.amountMinor ?? null,
+    settledCurrency: event.currency ?? null,
+    providerReference: event.providerReference,
+    needsReview: Boolean(event.needsReview),
+  });
   return { found: true, confirmed: fullyPaid, outcome: event.outcome };
 }

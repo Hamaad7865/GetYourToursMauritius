@@ -15,6 +15,9 @@ import {
   attractionMetaTitle,
   attractionMetaDescription,
 } from '@/lib/content/attractions';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('seo');
 
 /**
  * Every public page whose title/description the SEO editor can override, grouped for /admin/seo.
@@ -96,7 +99,7 @@ export async function buildSeoPageGroups(): Promise<SeoPageGroup[]> {
       })),
     });
   } catch (error) {
-    console.error('[admin/seo] attraction list failed', error);
+    slog.error('seo_attraction_list_failed', { err: error });
   }
 
   return groups;
@@ -141,7 +144,7 @@ export async function buildAuditPages(): Promise<AuditPage[]> {
       });
     }
   } catch (error) {
-    console.error('[admin/seo] blog list failed', error);
+    slog.error('seo_blog_list_failed', { err: error });
   }
 
   return pages;

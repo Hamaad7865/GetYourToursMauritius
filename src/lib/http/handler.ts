@@ -1,6 +1,6 @@
 import { z, ZodError, type ZodTypeAny } from 'zod';
 import { ValidationError, isServiceError } from '@/lib/services/errors';
-import { log, newCorrelationId } from '@/lib/log';
+import { log, newCorrelationId, withLogContext } from '@/lib/log';
 import { recordError, describeThrown } from '@/lib/error-log';
 import { corsHeaders } from './cors';
 import { errorToResponse } from './envelope';
@@ -65,7 +65,10 @@ export function apiHandler<C = unknown>(
     let thrown: unknown;
     let crashed = false;
     try {
-      res = await handler(req, routeCtx as C);
+      // Every log line emitted while handling this request (services included) carries its id.
+      res = await withLogContext({ requestId, route, method: req.method }, () =>
+        handler(req, routeCtx as C),
+      );
       for (const [key, value] of Object.entries(cors)) {
         res.headers.set(key, value);
       }

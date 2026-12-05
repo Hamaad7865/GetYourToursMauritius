@@ -8,6 +8,9 @@ import {
   centsToEur,
   type AirportFareByZone,
 } from '@/lib/services/pricing';
+import { getLog } from '@/lib/log';
+
+const clog = getLog('catalogue');
 
 const AIRPORT_SLUG = 'airport-transfer';
 
@@ -31,7 +34,7 @@ export const loadAirportFares = cache(async (): Promise<AirportFareByZone> => {
     const live = activity.airportFares;
     if (live?.zone1 && live?.zone2) return live;
   } catch (error) {
-    console.error('[transfers] airport fare fetch failed', error);
+    clog.error('airport_fare_fetch_failed', { err: error });
   }
   return AIRPORT_FARE_DEFAULT;
 });

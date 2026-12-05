@@ -375,6 +375,48 @@ Things to know before you draw conclusions from it:
 - If it is **empty and the site is clearly broken**, the failure is upstream of the app itself: check
   `/api/v1/health`, then Cloudflare. The app can't record an error it never ran to produce.
 
+## Logs in Grafana
+
+`error_logs` answers "what broke?". **Grafana** answers everything else: every API request, every
+booking created, every hold, every payment applied, every email sent, every cron tick, searchable and
+chartable for 14 days. The website sends its logs there itself (OpenTelemetry), so this works even
+though Cloudflare Pages keeps no logs of its own.
+
+**One-time setup (about 10 minutes):**
+
+1. Create a free account at grafana.com → **Grafana Cloud**. Pick the region nearest Mauritius/Europe.
+2. In your stack's portal (grafana.com → My Account → your stack) open **OpenTelemetry → Configure**.
+   Create a token there when it asks. The page then shows two values:
+   `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS`.
+3. Cloudflare → Workers & Pages → the Pages project → **Settings → Variables and Secrets** →
+   Production. Add both, **as secrets**, pasted exactly as Grafana shows them (the headers value
+   starts with `Authorization=Basic%20`). Optionally add `OTEL_RESOURCE_ATTRIBUTES` =
+   `deployment.environment=production` (and `=sandbox` on the sandbox project).
+4. Redeploy (any push to `main`, or Retry deployment on the latest one). Logs appear within a minute.
+5. _Optional — the cron Worker:_ Cloudflare → Workers & Pages → **Observability → Destinations** →
+   add a **Logs** destination named `grafana-logs`, endpoint
+   `https://otlp-gateway-<REGION>.grafana.net/otlp/v1/logs` (your region, from step 2's endpoint),
+   header `Authorization` = `Basic …` (the part after `Basic%20` in step 2, with `%20` as a space).
+   Then uncomment the `[observability.logs]` block in `workers/cron/wrangler.toml` and push.
+
+**Reading them:** Grafana → **Explore** (or **Drilldown → Logs**) → data source `…-logs` → service
+`bellemaretours-web`. Useful searches (LogQL):
+
+```text
+{service_name="bellemaretours-web"} | event="booking_created"          # every booking
+{service_name="bellemaretours-web"} | event="payment_event_applied"    # money landing
+{service_name="bellemaretours-web"} | requestId="paste-the-id-here"    # one customer's request
+{service_name="bellemaretours-web"} | detected_level="error"            # everything that went wrong
+{service_name="bellemaretours-web"} | event="maintenance_tick"         # the cron, every 5 minutes
+```
+
+- **Nothing shows up?** Check the two secrets are on the **Production** environment and that you
+  redeployed. A wrong token doesn't break the site — the app just logs `otlp_export_failed` (visible in
+  `wrangler pages deployment tail`) once a minute.
+- **No personal data is sent**: booking refs, ids, amounts and statuses only — never names, emails,
+  phone numbers or card details.
+- Removing the two secrets switches it off; nothing else changes.
+
 ---
 
 ## The background job (`gytm-cron`) — why it matters so much

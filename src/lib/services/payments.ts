@@ -3,6 +3,9 @@ import { callRpc } from './rpc';
 import { CheckoutPendingError } from './errors';
 import { paymentCreateResultSchema, type PaymentLink } from '@/lib/validation/booking';
 import { generateMerchantTransactionId } from '@/lib/payments/merchant-ref';
+import { getLog } from '@/lib/log';
+
+const plog = getLog('payments');
 
 /**
  * Can this already-minted checkout still take the customer's money?
@@ -19,7 +22,7 @@ async function isCheckoutStillPayable(ctx: ServiceContext, checkoutId: string): 
     const status = await ctx.payments.getCheckoutStatus(checkoutId);
     return status.checkoutTerminal !== true;
   } catch (error) {
-    console.error('checkout liveness query failed — reusing the existing session', {
+    plog.error('checkout_liveness_query_failed', {
       checkoutId,
       error: error instanceof Error ? error.message : 'unknown error',
     });
@@ -275,7 +278,7 @@ export async function createPaymentLink(
       checkoutId: session.checkoutId,
     });
   } catch (error) {
-    console.error('failed to record payment checkout id — failing closed', {
+    plog.error('payment_checkout_id_record_failed', {
       paymentId: payment.paymentId,
       error: error instanceof Error ? error.message : 'unknown error',
     });

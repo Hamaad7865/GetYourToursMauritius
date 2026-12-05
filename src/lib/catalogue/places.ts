@@ -3,6 +3,9 @@ import { publicServiceContext } from '@/lib/http/context';
 import { listPlannerPlaces } from '@/lib/services/planner';
 import { ADDITIONAL_ATTRACTIONS_RAW } from '@/lib/content/_additional-attractions.gen';
 import type { PlannerPlace } from '@/lib/validation/planner';
+import { getLog } from '@/lib/log';
+
+const clog = getLog('catalogue');
 
 /**
  * Public read of the attractions shown on the SEO pages: the `planner_places` DB set (also
@@ -14,7 +17,7 @@ export const loadPlaces = cache(async (): Promise<PlannerPlace[]> => {
   try {
     dbPlaces = await listPlannerPlaces(publicServiceContext());
   } catch (error) {
-    console.error('[places] fetch failed', error);
+    clog.error('places_fetch_failed', { err: error });
   }
   const seen = new Set(dbPlaces.map((p) => p.id));
   const extra = ADDITIONAL_ATTRACTIONS_RAW.filter((p) => !seen.has(p.id));

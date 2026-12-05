@@ -7,6 +7,9 @@ import { searchActivities } from '@/lib/services/activities';
 import { getLocale } from '@/lib/i18n/server';
 import { SITE } from '@/lib/seo/site';
 import type { TourSummary } from '@/lib/validation/tours';
+import { getLog } from '@/lib/log';
+
+const slog = getLog('site');
 
 export const runtime = 'edge';
 
@@ -28,7 +31,7 @@ async function getActivities(): Promise<TourSummary[]> {
     });
     return items;
   } catch (error) {
-    console.error('[wishlist] catalogue fetch failed', error);
+    slog.error('wishlist_catalogue_fetch_failed', { err: error });
     return [];
   }
 }

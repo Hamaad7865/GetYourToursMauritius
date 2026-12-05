@@ -26,3 +26,8 @@ PEACH_AUTH_BASE_URL="https://sandbox-dashboard.peachpayments.com"
 PEACH_CHECKOUT_BASE_URL="https://testsecure.peachpayments.com"
 # PEACH_WEBHOOK_URL="https://your-tunnel.trycloudflare.com/api/v1/webhooks/payments"
 PEACH_ENVIRONMENT="test"
+# Optional: ship logs to Grafana Cloud over OpenTelemetry (values from Grafana Cloud → OpenTelemetry →
+# Configure). Leave unset locally — logs then go to the console only. SERVER ONLY, never NEXT_PUBLIC_.
+# OTEL_EXPORTER_OTLP_ENDPOINT="https://otlp-gateway-prod-eu-west-2.grafana.net/otlp"
+# OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic%20BASE64_OF_INSTANCEID_COLON_TOKEN"
+# OTEL_RESOURCE_ATTRIBUTES="deployment.environment=development"

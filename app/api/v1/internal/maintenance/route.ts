@@ -18,6 +18,9 @@ import {
 } from '@/lib/services/maintenance';
 import { purgeAnonymousUsers } from '@/lib/services/guest';
 import { recordError, describeThrown } from '@/lib/error-log';
+import { getLog } from '@/lib/log';
+
+const cronLog = getLog('cron');
 
 export const runtime = 'edge';
 
@@ -27,6 +30,7 @@ export const runtime = 'edge';
  * every 5 minutes).
  */
 export const POST = apiHandler(async (req) => {
+  const tickStartedAt = Date.now();
   const secret = getServerEnv().INTERNAL_TASK_SECRET;
   if (!secret) return jsonError(503, 'not_configured', 'Internal tasks are not configured');
   const provided = req.headers.get('x-internal-secret') ?? getBearerToken(req);
@@ -45,7 +49,7 @@ export const POST = apiHandler(async (req) => {
   // "which sweep has been failing since Tuesday?" is exactly the question error_logs exists to answer.
   const log = async (step: string, err: unknown): Promise<void> => {
     const { errorName, message, stack } = describeThrown(err);
-    console.error(`[maintenance] ${step} failed:`, message);
+    cronLog.error('cron_step_failed', { step, errorName, message });
     await recordError({
       source: 'cron',
       event: 'cron_step_failed',
@@ -232,6 +236,24 @@ export const POST = apiHandler(async (req) => {
     ...(failedJob(pickupRemindersEnqueued) ? ['pickupReminders'] : []),
     ...(failedJob(fundedPickupsApplied) ? ['fundedPickups'] : []),
   ];
+  // One summary line per tick, so Grafana can chart every sweep's output over time.
+  const summaryFields = {
+    ...result,
+    slotsCreated,
+    payments,
+    lateCaptures,
+    reviewInvitesCreated,
+    checkoutRecoveryQueued,
+    pickupRemindersEnqueued,
+    fundedPickupsApplied,
+    errorLogsPurged,
+    funnelEventsPurged,
+    anonymousUsersPurged,
+    erroredJobs,
+    ms: Date.now() - tickStartedAt,
+  };
+  if (erroredJobs.length > 0) cronLog.error('maintenance_tick', summaryFields);
+  else cronLog.info('maintenance_tick', summaryFields);
   if (erroredJobs.length > 0) {
     return jsonError(
       503,
