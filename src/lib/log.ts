@@ -148,6 +148,27 @@ function resolveAsyncLocalStorage(): AlsCtor | undefined {
 }
 
 /**
+ * Runs LogTape's configure with a no-op `process.on` in place when the runtime has none.
+ *
+ * configureSync registers an exit hook: `process.on('exit', …)` when that exists, otherwise
+ * `globalThis.addEventListener('pagehide', …)`. next-on-pages gives `process` no `.on`, and hands each
+ * route a Proxy as its `globalThis` — so LogTape calls the native addEventListener with the Proxy as
+ * `this`, workerd throws "Illegal invocation", and configure aborts (every OTLP export silently lost).
+ * A Worker never exits or hides a page, so the hook is meaningless there: lend a no-op `on` for the
+ * synchronous configure call only, then take it away again.
+ */
+function withExitHookShim<T>(fn: () => T): T {
+  const proc = (globalThis as unknown as { process?: Record<string, unknown> }).process;
+  if (!proc || typeof proc.on === 'function') return fn();
+  proc.on = () => proc;
+  try {
+    return fn();
+  } finally {
+    delete proc.on;
+  }
+}
+
+/**
  * Logging state lives on a GLOBAL, not in module scope. Webpack gives every edge function TWO copies
  * of this module — one concatenated into the inlined `instrumentation.ts`, one in the route's chunk —
  * while LogTape keeps ONE logger tree per isolate (on its own global symbol). With module-scoped state
@@ -182,29 +203,31 @@ function ensureConfigured(): boolean {
         })
       : null;
     const AsyncLocalStorageCtor = resolveAsyncLocalStorage();
-    configureSync({
-      reset: true,
-      // Debug lines stay on the console; only info+ leaves for Grafana. (A per-sink filter, because
-      // LogTape rejects a second logger entry for the same category — that would throw here and drop
-      // us to the console-only fallback.)
-      sinks: exporter
-        ? { console: consoleSink, otlp: withFilter(otlpSink(exporter), 'info') }
-        : { console: consoleSink },
-      loggers: [
-        {
-          category: [ROOT],
-          lowestLevel: 'debug',
-          sinks: exporter ? ['console', 'otlp'] : ['console'],
-        },
-        // LogTape's own meta logger: surface its warnings, never spam.
-        { category: ['logtape', 'meta'], lowestLevel: 'warning', sinks: ['console'] },
-      ],
-      ...(AsyncLocalStorageCtor
-        ? {
-            contextLocalStorage: new AsyncLocalStorageCtor() as never,
-          }
-        : {}),
-    } as never);
+    withExitHookShim(() =>
+      configureSync({
+        reset: true,
+        // Debug lines stay on the console; only info+ leaves for Grafana. (A per-sink filter, because
+        // LogTape rejects a second logger entry for the same category — that would throw here and drop
+        // us to the console-only fallback.)
+        sinks: exporter
+          ? { console: consoleSink, otlp: withFilter(otlpSink(exporter), 'info') }
+          : { console: consoleSink },
+        loggers: [
+          {
+            category: [ROOT],
+            lowestLevel: 'debug',
+            sinks: exporter ? ['console', 'otlp'] : ['console'],
+          },
+          // LogTape's own meta logger: surface its warnings, never spam.
+          { category: ['logtape', 'meta'], lowestLevel: 'warning', sinks: ['console'] },
+        ],
+        ...(AsyncLocalStorageCtor
+          ? {
+              contextLocalStorage: new AsyncLocalStorageCtor() as never,
+            }
+          : {}),
+      } as never),
+    );
     state.ok = true;
     return true;
   } catch (error) {

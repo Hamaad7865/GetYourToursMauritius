@@ -535,6 +535,18 @@ a test enforces it). That is why the Grafana exporter is hand-written OTLP/JSON 
 OpenTelemetry SDK — don't "upgrade" it to `@opentelemetry/*` or `@logtape/otel`. Never log through
 `log` from `error-log.ts`, and never log guest personal data: log lines leave for Grafana.
 
+### On Pages, `globalThis` is a Proxy — native methods called "on" it throw `Illegal invocation`
+
+next-on-pages hands every route's code a route-isolation **Proxy** as its `globalThis` (the chunk
+wrapper's `M` parameter), and its `process` is a bare `{ env }` with no `.on`. A library doing
+`globalThis.addEventListener.call(globalThis, …)` therefore calls a native method with the Proxy as
+`this`, and workerd throws `Illegal invocation`. LogTape's `configureSync` does exactly that for its exit
+hook; it shipped that way on 2026-12-05 and **every OTLP export was silently lost** (the only trace:
+one `logger_config_failed` console line per isolate, visible in `wrangler pages deployment tail`).
+`withExitHookShim()` in `log.ts` lends a no-op `process.on` for the configure call. Local `next dev`,
+vitest and a plain `wrangler dev` worker all pass without it — only the real Pages bundle has the Proxy.
+After touching logging, check `{service_name="bellemaretours-web"}` in Grafana within a minute of deploy.
+
 ### Don't delete `.npmrc`
 
 `legacy-peer-deps=true` is load-bearing: `@cloudflare/next-on-pages` caps its peer dep at `next <=

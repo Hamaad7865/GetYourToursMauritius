@@ -80,6 +80,37 @@ describe('log → OTLP export', () => {
     expect(events).toEqual(['from_instrumentation', 'from_route']);
   });
 
+  it('still configures on Cloudflare Pages, where a native addEventListener call throws', async () => {
+    // Production (next-on-pages): `process` is a bare { env } object with no `.on`, so LogTape falls
+    // back to `globalThis.addEventListener('pagehide', …)`. Each route sees globalThis through a
+    // route-isolation Proxy, and calling the native method with the Proxy as `this` throws
+    // "Illegal invocation" — which used to abort configureSync and silently drop every OTLP export.
+    vi.stubEnv('OTEL_EXPORTER_OTLP_ENDPOINT', 'https://otlp.example/otlp');
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('addEventListener', () => {
+      throw new TypeError('Illegal invocation: function called with incorrect `this` reference.');
+    });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    resetLogState();
+    vi.resetModules();
+    const { log, flushLogs } = await import('@/lib/log');
+
+    const proc = process as unknown as Record<string, unknown>;
+    const realOn = proc.on;
+    proc.on = undefined; // as on next-on-pages
+    try {
+      log.info('request', { status: 200 });
+    } finally {
+      proc.on = realOn;
+    }
+    await flushLogs();
+
+    expect(errors.mock.calls.flat().join('\n')).not.toContain('logger_config_failed');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('sends nothing when no endpoint is configured', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
