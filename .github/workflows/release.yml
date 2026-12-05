@@ -4,9 +4,12 @@
 # re-running CI. See docs/handbook/deployment.md for the full pipeline, the one-time bootstrap
 # order, and what each secret/variable does.
 #
-# Actions are pinned to immutable commit SHAs (see ci.yml's header for why). Jobs form a STRICT
-# linear dependency chain via `needs:` — GitHub Actions skips a job whose `needs` didn't all
-# succeed, so a failure at any stage stops everything after it with no extra logic required.
+# Actions are pinned to immutable commit SHAs (see ci.yml's header for why). Jobs are ordered by
+# `needs:` — GitHub Actions skips a job whose `needs` didn't all succeed, so a failure at any stage
+# stops everything after it with no extra logic required. Checks that don't depend on each other
+# run side by side (to shorten the push-to-live time), but every gate still sits BEFORE the step it
+# guards: the web deploy needs ALL of provenance, the deployment record, the Cloudflare preflight
+# and the migration-ledger gate; the post-deploy checks run after the web deploy.
 name: Release
 
 on:
@@ -176,7 +179,8 @@ jobs:
   # would prompt for approval at every one of these jobs. The one deliberate human approval gate is
   # `production-payment-smoke`, further down.
   cloudflare-preflight:
-    needs: [resolve-provenance, create-deployment]
+    # Parallel with create-deployment and supabase-ledger-gate; deploy-web waits for all three.
+    needs: [resolve-provenance]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: production
@@ -195,7 +199,10 @@ jobs:
 
   # ── Supabase migration ledger gate: fail BEFORE any DB write unless explicitly reconciled ────
   supabase-ledger-gate:
-    needs: [resolve-provenance, cloudflare-preflight]
+    # Runs alongside cloudflare-preflight rather than after it. Safe: its one write (`db push`) is
+    # reached only after the dry-run proved there is NOTHING pending — migrations are applied by hand
+    # before the push (docs/handbook/database.md) — so it changes nothing on the database either way.
+    needs: [resolve-provenance]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -255,7 +262,7 @@ jobs:
 
   # ── Web deploy — wrangler pages deploy of the artifact ONLY, no rebuild ──────────────────────
   deploy-web:
-    needs: [resolve-provenance, supabase-ledger-gate]
+    needs: [resolve-provenance, create-deployment, cloudflare-preflight, supabase-ledger-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -415,7 +422,9 @@ jobs:
 
   # ── DNS / canonical-origin + deep health verification, SHA must match ────────────────────────
   verify-dns-health:
-    needs: [resolve-provenance, deploy-cron]
+    # Checks the WEB release (canonical DNS + /api/v1/health releaseSha), so it runs as soon as the
+    # web deploy lands, alongside deploy-cron. mark-deployment-success still waits for both.
+    needs: [resolve-provenance, deploy-web]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

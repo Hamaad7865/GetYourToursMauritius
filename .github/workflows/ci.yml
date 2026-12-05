@@ -1,6 +1,8 @@
 # Continuous integration — runs the full green gate on every push to main and every PR, plus the
-# Cloudflare edge bundle (`pages:build`) and a cron-Worker bundle/dry-run check. On a push to `main`
-# only, after `verify` AND `e2e` both succeed, a SEPARATE `release-artifact` job packages the exact
+# Cloudflare edge bundle (`pages:build`) and a cron-Worker bundle/dry-run check. Independent work runs
+# in parallel jobs: `verify` (static checks + edge bundle), `test` (the suite in 3 shards) → `coverage`
+# (merge + thresholds), `e2e`, `lint-workflows`. On a push to `main` only, after `verify`, `coverage`
+# AND `e2e` all succeed, a SEPARATE `release-artifact` job packages the exact
 # `.vercel/output/static` that `verify` built into one immutable, checksummed tarball + manifest —
 # the ONLY thing release.yml is allowed to deploy. Make `verify`, `e2e`, `lint-workflows` and
 # `release-artifact` required status checks on `main` in the repo settings.
@@ -57,11 +59,9 @@ jobs:
       - name: Format check
         run: npm run format:check
 
-      # Runs the full suite WITH coverage so the thresholds in vitest.config.ts are enforced. This
-      # also runs every scripts/release/*.mjs unit test (tests/unit/release-*.test.ts) — the
-      # "workflow/script unit tests" gate — since vitest's include glob already covers tests/**.
-      - name: Test (with coverage thresholds)
-        run: npm run test:coverage
+      # The test suite is NOT here: it runs in the `test` job (3 shards in parallel) and the
+      # `coverage` job enforces the thresholds on the merged result — so the 5-minute suite and the
+      # edge bundle below build at the same time instead of one after the other.
 
       # Bakes this run's provenance into the bundle BEFORE `next build` compiles it (see
       # src/lib/config/release-metadata.generated.ts for why this is a build-time constant, not a
@@ -107,11 +107,12 @@ jobs:
           # Names only — never the values.
           echo "wrote .env.production.local with:"; cut -d= -f1 .env.production.local
 
-      - name: Build
-        run: npm run build
-
-      # The actual deployable artifact. If this fails, the edge bundle is broken even though
-      # `next build` passed — exactly the gap this CI closes.
+      # No separate `npm run build`: `pages:build` runs its own full `next build` (through `vercel
+      # build`), and nothing downstream reads `.next/` — the inline check below scans only the edge
+      # output. Building twice cost ~1.2 minutes per push for no extra signal.
+      #
+      # The actual deployable artifact. If this fails, the edge bundle is broken — exactly the gap
+      # this CI closes.
       - name: Edge bundle (Cloudflare Pages)
         run: npm run pages:build
 
@@ -165,6 +166,74 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # The full vitest suite, split across 3 machines that run at the same time (the suite alone took
+  # ~5 minutes on one). Each shard writes a blob report (results + its slice of coverage); the
+  # `coverage` job merges them and enforces vitest.config.ts's thresholds on the WHOLE suite. This
+  # still runs every scripts/release/*.mjs unit test (tests/unit/release-*.test.ts) — the
+  # "workflow/script unit tests" gate — since vitest's include glob covers tests/**.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Thresholds are zeroed HERE ONLY: a third of the suite covers only part of the code, so every
+      # shard would fail the floors on its own. The `coverage` job enforces the real floors (from
+      # vitest.config.ts, untouched) on the merged coverage of all three shards.
+      - name: Test (shard ${{ matrix.shard }}/3)
+        run: >-
+          npx vitest run --shard=${{ matrix.shard }}/3 --coverage --reporter=default --reporter=blob
+          --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
+          --coverage.thresholds.functions=0 --coverage.thresholds.branches=0
+
+      # .vitest-reports is a dot-directory, which upload-artifact skips unless told otherwise.
+      - name: Upload shard report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vitest-blob-${{ matrix.shard }}
+          path: .vitest-reports
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  # Merges the shard reports: one summary for the whole suite, and the coverage floors in
+  # vitest.config.ts enforced on the combined coverage (what `npm run test:coverage` checks locally).
+  coverage:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: vitest-blob-*
+          path: .vitest-reports
+          merge-multiple: true
+
+      - name: Merge shard reports + enforce coverage thresholds
+        run: npx vitest run --merge-reports --coverage
+
   # Homepage smoke in a real browser — a SEPARATE job so a browser flake can't block the unit gate. The
   # app degrades gracefully without Supabase/Peach (the catalogue fetch is try/caught to []), so this
   # needs no secrets; playwright.config.ts's webServer builds + serves the app. Catches edge-runtime boot
@@ -208,11 +277,12 @@ jobs:
           fail_level: error
 
   # Packages the EXACT bundle `verify` already built into one immutable, checksummed release
-  # artifact. Never rebuilds. Gated on BOTH `verify` and `e2e` succeeding, only on a push to `main`,
+  # artifact. Never rebuilds. Gated on `verify`, `coverage` (the whole test suite) and `e2e` all
+  # succeeding, only on a push to `main`,
   # only in THIS repository (a fork's push can't reach this — forks can't push to this repo's `main`
   # branch at all, and pull_request events never satisfy `github.event_name == 'push'`).
   release-artifact:
-    needs: [verify, e2e]
+    needs: [verify, coverage, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Hamaad7865/GetYourToursMauritius'
     runs-on: ubuntu-latest
     timeout-minutes: 10

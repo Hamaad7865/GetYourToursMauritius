@@ -47,7 +47,8 @@ before the push. Before bootstrap, see the manual fallback sections further down
 
 ```
 git push main
-  → CI (typecheck, lint, format, coverage, build, pages:build, cron dry-run, e2e, actionlint)
+  → CI, in parallel jobs: verify (typecheck, lint, format, pages:build, cron dry-run) ‖ test (the
+      suite in 3 shards) → coverage (merge + thresholds) ‖ e2e ‖ actionlint
   → CI packages .vercel/output/static ONCE into a checksummed, manifested artifact (push-to-main only)
   → Release workflow triggers (workflow_run, filtered to CI runs whose head branch is main;
       resolve-provenance is skipped unless that CI run was a SUCCESSFUL push — so a PR build,
@@ -55,6 +56,8 @@ git push main
       1. resolve-provenance      — proves: CI succeeded, was a push, was main, was this repo,
                                     not a fork; verifies the artifact SHA + checksum; verifies the
                                     SHA is reachable from origin/main
+      (2, 3 and 4 run side by side once 1 passes; step 5 waits for ALL of them. After 5, steps 6
+       and 7 run side by side. Pipeline sped up 2026-12-05 — same gates, less waiting.)
       2. create-deployment       — opens a GitHub Deployment (environment "production")
       3. cloudflare-preflight    — fails unless Cloudflare's OWN git-integration auto-deploy is
                                     confirmed disabled (see the dashboard step below)
@@ -247,25 +250,33 @@ Worked example with the exact checks: the deploy-day checklist in
 ## Continuous integration
 
 `.github/workflows/ci.yml`. Runs on every push to `main` and every PR. **Fail-fast — a failure at any
-step skips everything after it.**
+step skips everything after it in that job.** The jobs run side by side:
 
-| #   | Step                        | Notes                                                                 |
-| --- | --------------------------- | --------------------------------------------------------------------- |
-| 1   | `npm ci`                    | Node 22                                                               |
-| 2   | `npm run typecheck`         |                                                                       |
-| 3   | `npm run lint`              |                                                                       |
-| 4   | `npm run format:check`      | **The step people forget.** Fails → steps 5–8 never run.              |
-| 5   | `npm run test:coverage`     | Tests + coverage floors + all the drift guards + release-script tests |
-| 6   | release metadata write      | Bakes the git SHA + run id into the bundle (see below)                |
-| 7   | `npm run build`             |                                                                       |
-| 8   | **`npm run pages:build`**   | **The actual deployable Cloudflare artifact**                         |
-| 9   | cron Worker dry-run         | `wrangler deploy --dry-run` — compiles + validates, no deploy         |
-| 10  | (push to main only) package | tarball + manifest.json, uploaded as a short-retention artifact       |
+**`verify`** — static checks and the deployable bundle:
+
+| #   | Step                      | Notes                                                           |
+| --- | ------------------------- | --------------------------------------------------------------- |
+| 1   | `npm ci`                  | Node 22                                                         |
+| 2   | `npm run typecheck`       |                                                                 |
+| 3   | `npm run lint`            |                                                                 |
+| 4   | `npm run format:check`    | **The step people forget.** Fails → steps 5–7 never run.        |
+| 5   | release metadata write    | Bakes the git SHA + run id into the bundle (see below)          |
+| 6   | **`npm run pages:build`** | **The actual deployable Cloudflare artifact** (runs next build) |
+| 7   | cron Worker dry-run       | `wrangler deploy --dry-run` — compiles + validates, no deploy   |
+
+**`test`** (3 shards at once) → **`coverage`**: the whole vitest suite — tests, all the drift guards,
+release-script tests — split three ways; `coverage` merges the shard reports and enforces the
+`vitest.config.ts` floors on the combined coverage (the shards run with the floors zeroed, since a third
+of the suite can't meet them alone). Locally, `npm run test:coverage` is the same check in one go.
+
+**`release-artifact`** (push to main only) needs `verify` + `coverage` + `e2e`: tarball + manifest.json,
+uploaded as a short-retention artifact. There is no separate `npm run build` step any more: `pages:build`
+does its own `next build`, and nothing read `.next/` (removed 2026-12-05, saved ~1.2 min a push).
 
 A separate `e2e` job runs the Playwright smoke in parallel, and a separate `lint-workflows` job runs
 `actionlint` on every workflow file — neither can block the unit gate on its own flake.
 
-**Step 8 is the whole point.** `next build` passing does **not** mean the edge bundle builds. And because
+**Step 6 of `verify` is the whole point.** `next build` passing does **not** mean the edge bundle builds. And because
 `pages:build` cannot run on Windows (`spawn npx ENOENT`), CI is the _only_ place it is ever verified.
 A red `format:check` therefore hides it completely — which is exactly how five commits once shipped
 without the edge bundle ever being built.
