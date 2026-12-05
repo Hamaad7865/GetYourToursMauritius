@@ -79,7 +79,7 @@ export function apiHandler<C = unknown>(
       // surface to the client as a CDN HTML 500 ("Unexpected token '<'" when parsed) — the one thing
       // this layer must never do. Fall back to a minimal JSON envelope.
       try {
-        res = errorToResponse(error, cors, requestId);
+        res = errorToResponse(error, cors, requestId, { route, method: req.method });
       } catch {
         res = new Response(
           JSON.stringify({

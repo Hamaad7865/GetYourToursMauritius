@@ -39,6 +39,30 @@ describe('GET /api/planner/photo edge cache', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('serves a cache hit even though its headers are immutable (was a 500 on every hit)', async () => {
+    // On Cloudflare, caches.default.match() returns a Response whose headers are read-only, and
+    // apiHandler adds CORS headers to whatever the route returns. Production 28 Nov – 2 Dec: 38 ×
+    // "Can't modify immutable headers." — every cached photo came back as a 500.
+    vi.stubGlobal('caches', {
+      default: {
+        match: async () => {
+          const hit = new Response('cached-bytes', { headers: { 'content-type': 'image/jpeg' } });
+          Object.defineProperty(hit.headers, 'set', {
+            value: () => {
+              throw new TypeError("Can't modify immutable headers.");
+            },
+          });
+          return hit;
+        },
+        put: async () => undefined,
+      },
+    });
+    const res = await GET(new Request(url, { headers: { origin: 'https://bellemaretours.com' } }));
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('cached-bytes');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('still serves photos where no edge cache exists (next dev)', async () => {
     vi.stubGlobal('caches', undefined);
     const res = await GET(new Request(url));

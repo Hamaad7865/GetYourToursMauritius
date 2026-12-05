@@ -410,6 +410,18 @@ though Cloudflare Pages keeps no logs of its own.
 {service_name="bellemaretours-web"} | event="maintenance_tick"         # the cron, every 5 minutes
 ```
 
+**Every error explains itself.** Each error line (API crash, page crash, browser crash, failed cron
+step) carries a triage from `src/lib/error-triage.ts`: `risk` (critical / high / medium / low — money
+path and the availability window are critical), `area`, `impact` (what the customer saw), `cause`,
+`fix`, and `futureRisk` (will it keep hitting customers?). An error the catalogue doesn't recognise
+says `triage="unclassified"` rather than guessing — when you diagnose one, add a rule so the next one
+explains itself. The dashboard's **Errors** table shows these, and the **"Critical error"** alert emails
+the owner when a `risk="critical"` error happens. Search them with
+`{service_name="bellemaretours-web"} | detected_level="error" | risk="critical"`.
+
+**Alerts** (Grafana → Alerting, folder `belle-mare-alerts`, email to the owner): _Cron stopped_ (no
+`maintenance_tick` for 15 minutes) and _Critical error_.
+
 - **Nothing shows up?** Check the two secrets are on the **Production** environment and that you
   redeployed. A wrong token doesn't break the site — the app just logs `otlp_export_failed` (visible in
   `wrangler pages deployment tail`) once a minute.

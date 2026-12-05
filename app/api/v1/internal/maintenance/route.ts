@@ -18,6 +18,7 @@ import {
 } from '@/lib/services/maintenance';
 import { purgeAnonymousUsers } from '@/lib/services/guest';
 import { recordError, describeThrown } from '@/lib/error-log';
+import { triageError } from '@/lib/error-triage';
 import { getLog } from '@/lib/log';
 
 const cronLog = getLog('cron');
@@ -49,7 +50,17 @@ export const POST = apiHandler(async (req) => {
   // "which sweep has been failing since Tuesday?" is exactly the question error_logs exists to answer.
   const log = async (step: string, err: unknown): Promise<void> => {
     const { errorName, message, stack } = describeThrown(err);
-    cronLog.error('cron_step_failed', { step, errorName, message });
+    cronLog.error('cron_step_failed', {
+      source: 'cron',
+      step,
+      errorName,
+      message,
+      stack,
+      route: '/api/v1/internal/maintenance',
+      method: 'POST',
+      // What stops happening while this step fails, how urgent it is, and what to check.
+      ...triageError({ source: 'cron', event: 'cron_step_failed', step, message, errorName }),
+    });
     await recordError({
       source: 'cron',
       event: 'cron_step_failed',

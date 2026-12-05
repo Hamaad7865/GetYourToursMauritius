@@ -1,5 +1,6 @@
 import { log } from '@/lib/log';
 import { recordError, describeThrown } from '@/lib/error-log';
+import { triageError } from '@/lib/error-triage';
 
 /** Required hook; nothing to initialise here, but its presence enables instrumentation. */
 export function register(): void {}
@@ -17,15 +18,26 @@ export async function onRequestError(
 ): Promise<void> {
   const { errorName, message, stack } = describeThrown(error);
   log.error('request_error', {
+    source: 'ssr',
     name: errorName,
+    errorName,
     message,
     stack,
     path: request?.path,
+    route: request?.path,
     method: request?.method,
     routerKind: context?.routerKind,
     routePath: context?.routePath,
     routeType: context?.routeType,
     renderSource: context?.renderSource,
+    // How bad, what the customer saw, likely cause and fix — read by Grafana's Errors panel.
+    ...triageError({
+      source: 'ssr',
+      event: 'request_error',
+      route: request?.path,
+      message,
+      errorName,
+    }),
   });
   // …and durably, so an SSR crash is still findable tomorrow. A page render that throws never reaches
   // apiHandler, so without this the whole non-API half of the app would be missing from error_logs.

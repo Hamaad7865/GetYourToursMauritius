@@ -40,7 +40,10 @@ export const GET = apiHandler(async (req) => {
     new URL(`/api/planner/photo?ref=${encodeURIComponent(ref)}`, req.url).toString(),
   );
   const cached = edgeCache ? await edgeCache.match(cacheKey) : undefined;
-  if (cached) return cached;
+  // A cache hit is IMMUTABLE (like any fetched Response): apiHandler's CORS `headers.set` threw
+  // "Can't modify immutable headers" on it and turned every cached photo into a 500 (38 in
+  // error_logs, 28 Nov – 2 Dec). Return a mutable copy instead.
+  if (cached) return new Response(cached.body, cached);
 
   const media = `https://places.googleapis.com/v1/${ref}/media?maxWidthPx=400&key=${encodeURIComponent(key)}`;
   // Bound the upstream fetch so a hung Google request can't hold the edge invocation open indefinitely.

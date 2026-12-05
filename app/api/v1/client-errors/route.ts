@@ -5,6 +5,7 @@ import { rateLimit, clientIp } from '@/lib/http/rate-limit';
 import { clientErrorReportSchema } from '@/lib/validation/telemetry';
 import { log } from '@/lib/log';
 import { recordError } from '@/lib/error-log';
+import { triageError } from '@/lib/error-triage';
 
 export const runtime = 'edge';
 
@@ -19,7 +20,22 @@ export const POST = apiHandler(async (req) => {
   const report = await parseJsonBody(req, clientErrorReportSchema);
   // The IP goes to the log stream only (rate-limit forensics, short-lived). It is deliberately NOT
   // persisted: error_logs is retained for 30 days and holds no personal data.
-  log.error('client_error', { ...report, ip: clientIp(req) });
+  log.error('client_error', {
+    ...report,
+    ip: clientIp(req),
+    // `report.source` is the failing SCRIPT's URL; `source` on every error line is the layer.
+    scriptSource: report.source,
+    source: 'browser',
+    route: report.url,
+    errorName: report.kind,
+    ...triageError({
+      source: 'browser',
+      event: 'client_error',
+      route: report.url,
+      message: report.message,
+      errorName: report.kind,
+    }),
+  });
   await recordError({
     source: 'browser',
     event: 'client_error',

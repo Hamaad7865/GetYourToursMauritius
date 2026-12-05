@@ -1,6 +1,7 @@
 import type { PaginationMeta } from '@/lib/validation/common';
 import { isServiceError } from '@/lib/services/errors';
 import { log } from '@/lib/log';
+import { triageError } from '@/lib/error-triage';
 
 export interface SuccessBody<T> {
   ok: true;
@@ -67,7 +68,13 @@ export function errorToResponse(
   error: unknown,
   headers?: Record<string, string>,
   correlationId?: string,
+  request?: { route?: string; method?: string },
 ): Response {
+  // The error line is the Grafana twin of the `error_logs` row: it carries the same record (source,
+  // route, method, status, name, stack) plus the triage — risk, impact, cause, fix — so the Errors
+  // panel answers "how bad, and what do I do?". It runs in apiHandler's catch, OUTSIDE
+  // withLogContext, so route/method are passed in rather than inherited.
+  const where = { source: 'api' as const, route: request?.route, method: request?.method };
   if (isServiceError(error)) {
     // Client errors (4xx) are safe to surface verbatim — they describe the caller's mistake.
     if (error.status < 500) {
@@ -76,7 +83,23 @@ export function errorToResponse(
     // Server errors (5xx) may carry internal detail (e.g. WHICH env var is missing, upstream
     // specifics). Log the real message with a correlation id; return only a generic message + id.
     const errorId = correlationId ?? crypto.randomUUID();
-    log.error('service_error', { errorId, code: error.code, message: error.message });
+    log.error('service_error', {
+      errorId,
+      requestId: errorId,
+      ...where,
+      status: error.status,
+      code: error.code,
+      errorName: error.name,
+      message: error.message,
+      stack: error.stack,
+      ...triageError({
+        ...where,
+        event: 'service_error',
+        code: error.code,
+        message: error.message,
+        errorName: error.name,
+      }),
+    });
     return jsonError(
       error.status,
       error.code,
@@ -89,11 +112,18 @@ export function errorToResponse(
   // with a correlation id, and return that id to the client so a report can be traced — but never the
   // raw error text.
   const errorId = correlationId ?? crypto.randomUUID();
+  const errorName = error instanceof Error ? error.name : typeof error;
+  const message = error instanceof Error ? error.message : String(error);
   log.error('unhandled_api_error', {
     errorId,
-    name: error instanceof Error ? error.name : typeof error,
-    message: error instanceof Error ? error.message : String(error),
+    requestId: errorId,
+    ...where,
+    status: 500,
+    name: errorName,
+    errorName,
+    message,
     stack: error instanceof Error ? error.stack : undefined,
+    ...triageError({ ...where, event: 'unhandled_api_error', message, errorName }),
   });
   return jsonError(500, 'internal_error', 'Something went wrong', { errorId }, headers);
 }
