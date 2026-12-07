@@ -187,6 +187,7 @@ const nextConfig = {
       ...bothLocales('/mauritius-catamaran-cruise', cache),
       ...bothLocales('/dolphin-swim-mauritius', cache),
       ...bothLocales('/christmas-new-year-tours-mauritius', cache),
+      ...bothLocales('/last-minute-tours-mauritius', cache),
       // Static / code-generated content trees (build-fixed slug set; a redeploy busts the cache).
       ...bothLocales('/attractions', cacheLong),
       ...bothLocales('/airport-transfers', cacheLong),

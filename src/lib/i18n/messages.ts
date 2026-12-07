@@ -2478,6 +2478,28 @@ export const fr: Record<string, string> = {
   'Christmas & New Year tours FAQ': 'FAQ excursions de Noël et du Nouvel An',
   'Book your festive days direct': 'Réservez vos journées de fête en direct',
 
+  // app/(site)/last-minute-tours-mauritius/page.tsx, the homepage banner and the mobile bar
+  'Last-minute tours': 'Sorties de dernière minute',
+  'Last-minute tours in Mauritius': 'Excursions de dernière minute à l’île Maurice',
+  'Already on the island? Book a trip for tomorrow online, direct with a local operator, with hotel pickup and instant confirmation.':
+    'Déjà sur l’île ? Réservez une sortie pour demain en ligne, en direct avec un opérateur local, avec prise en charge à l’hôtel et confirmation immédiate.',
+  'Tomorrow is a public holiday': 'Demain est un jour férié',
+  'Free tomorrow, {date}': 'Places libres demain, {date}',
+  'Popular trips': 'Sorties populaires',
+  'Live availability — tap a trip to choose your time and book online.':
+    'Disponibilités en direct — touchez une sortie pour choisir votre horaire et réserver en ligne.',
+  'Tap a trip to see the next free days and book online.':
+    'Touchez une sortie pour voir les prochaines dates libres et réserver en ligne.',
+  'How booking for tomorrow works': 'Comment réserver pour demain',
+  'A trip for every kind of day': 'Une sortie pour chaque journée',
+  'Plan the rest of your stay': 'Organisez le reste de votre séjour',
+  'Christmas & New Year tours': 'Excursions de Noël et du Nouvel An',
+  'Last-minute tours FAQ': 'FAQ sorties de dernière minute',
+  'Book your trip direct': 'Réservez votre sortie en direct',
+  'On the island? Book for tomorrow': 'Sur l’île ? Réservez pour demain',
+  'Seats free tomorrow': 'Places libres demain',
+  'See trips': 'Voir les sorties',
+
   // Task 10 batch B — app/(site)/mauritius-tours/page.tsx
   'Mauritius tours': 'Excursions à Maurice',
   'Mauritius tours & day trips': 'Excursions et sorties à la journée à Maurice',

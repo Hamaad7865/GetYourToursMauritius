@@ -10,6 +10,7 @@ import { HomePrivateRows } from '@/components/gyg/home/HomePrivateRows';
 import { HomeRails } from '@/components/gyg/home/HomeRails';
 import { WhyDirect } from '@/components/gyg/home/WhyDirect';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { LastMinuteBar } from '@/components/site/LastMinuteBar';
 import { FeaturedReviews } from '@/components/site/FeaturedReviews';
 import { PopularSearches } from '@/components/site/PopularSearches';
 import { publicServiceContext } from '@/lib/http/context';
@@ -112,6 +113,7 @@ export default async function HomePage() {
         <FeaturedReviews />
         <PopularSearches />
       </main>
+      <LastMinuteBar />
       <SiteFooter />
     </HomeShowcaseProvider>
   );

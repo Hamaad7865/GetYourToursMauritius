@@ -21,6 +21,11 @@ const LINKS: { label: string; labelFr?: string; href: string }[] = [
     labelFr: 'Excursions de Noël et du Nouvel An',
     href: '/christmas-new-year-tours-mauritius',
   },
+  {
+    label: 'Last-minute tours',
+    labelFr: 'Sorties de dernière minute',
+    href: '/last-minute-tours-mauritius',
+  },
   { label: 'Belle Mare, Mauritius', labelFr: 'Belle Mare, île Maurice', href: '/belle-mare' },
   { label: 'Mauritius tours', href: '/mauritius-tours' },
   {

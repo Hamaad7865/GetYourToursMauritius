@@ -106,6 +106,11 @@ export const PAGE_META_FR: Record<string, FrenchMeta> = {
     description:
       'Excursions de Noël et du Nouvel An à l’île Maurice en direct : catamaran, dauphins, coucher de soleil et bateaux privés pour la quinzaine des fêtes.',
   },
+  '/last-minute-tours-mauritius': {
+    title: 'Excursions de dernière minute à l’île Maurice',
+    description:
+      'Excursions de dernière minute à l’île Maurice, places libres demain : catamaran, dauphins, tours de l’île. Réservez en ligne, prise en charge à l’hôtel.',
+  },
   '/belle-mare-tours': {
     title: 'Belle Mare Tours : tour-opérateur agréé à l’île Maurice',
     description:

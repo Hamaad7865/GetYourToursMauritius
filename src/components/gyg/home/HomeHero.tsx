@@ -6,6 +6,8 @@ import { IconStar } from '@/components/ui/icons';
 import { SearchBar } from '../SearchBar';
 import { MobileSearch } from '../MobileSearch';
 import { LagoonLight } from './LagoonLight';
+import { LastMinuteBanner } from './LastMinuteBanner';
+import { showFestiveLink } from '@/lib/seo/last-minute';
 import { HERO_SEARCH_ID } from './anchors';
 
 /**
@@ -74,6 +76,7 @@ export async function HomeHero() {
           </span>
           <span className="max-sm:hidden">{t('Instant confirmation')}</span>
         </p>
+        <LastMinuteBanner festive={showFestiveLink(new Date())} />
       </div>
     </section>
   );

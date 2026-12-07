@@ -105,6 +105,13 @@ export const SEO_PAGES: SeoPage[] = [
       'Christmas and New Year tours in Mauritius, booked direct: catamaran days, dolphins, sunset sails and private boats for the festive fortnight.',
   },
   {
+    path: '/last-minute-tours-mauritius',
+    label: 'Last-minute tours (free tomorrow)',
+    defaultTitle: 'Last-Minute Tours Mauritius: Book Tomorrow | Belle Mare Tours',
+    defaultDescription:
+      'Last-minute tours in Mauritius with seats free tomorrow: catamaran cruises, dolphin swims and island tours. Book online, hotel pickup included.',
+  },
+  {
     path: '/attractions',
     label: 'Attractions (things to do)',
     defaultTitle: 'Things to Do in Mauritius: Top Attractions & Places to Visit',

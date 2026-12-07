@@ -4,6 +4,7 @@ import Link from '@/components/site/LocaleLink';
 import { redirect } from 'next/navigation';
 import { GygHeader } from '@/components/gyg/GygHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { LastMinuteBar } from '@/components/site/LastMinuteBar';
 import { CategoryChips } from '@/components/catalogue/CategoryChips';
 import { ActivityGrid } from '@/components/catalogue/ActivityGrid';
 import { PlannerPromoCard } from '@/components/catalogue/PlannerPromoCard';
@@ -294,6 +295,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: S
           )}
         </div>
       </main>
+      <LastMinuteBar />
       <SiteFooter />
     </>
   );

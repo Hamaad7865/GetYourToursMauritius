@@ -62,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: '/christmas-new-year-tours-mauritius',
       meta: { changeFrequency: 'weekly', priority: 0.8 },
     },
+    { path: '/last-minute-tours-mauritius', meta: { changeFrequency: 'daily', priority: 0.8 } },
     { path: '/belle-mare-tours', meta: { changeFrequency: 'monthly', priority: 0.7 } },
     { path: '/blog', meta: { changeFrequency: 'weekly', priority: 0.7 } },
     { path: '/mauritius-travel-guide', meta: { changeFrequency: 'monthly', priority: 0.7 } },

@@ -16,6 +16,7 @@ import { breadcrumbListJsonLd, faqPageJsonLd, itemListJsonLd } from '@/lib/seo/j
 import { activitiesBySlug, featuredActivities } from '@/lib/seo/landing';
 import { SITE, OG_IMAGE } from '@/lib/seo/site';
 import { getT, getLocale } from '@/lib/i18n/server';
+import { LastMinuteBar } from '@/components/site/LastMinuteBar';
 
 export const runtime = 'edge';
 
@@ -429,6 +430,7 @@ export default async function ChristmasNewYearToursPage() {
               },
               { label: t('Mauritius in December'), href: '/blog/mauritius-in-december' },
               { label: t('Mauritius in January'), href: '/blog/mauritius-in-january' },
+              { label: t('Last-minute tours'), href: '/last-minute-tours-mauritius' },
               { label: t('Catamaran cruises'), href: '/mauritius-catamaran-cruise' },
               { label: t('Dolphin swims'), href: '/dolphin-swim-mauritius' },
               { label: t('Airport transfers'), href: '/airport-transfers' },
@@ -467,6 +469,7 @@ export default async function ChristmasNewYearToursPage() {
               : "Hi Belle Mare Tours! We're in Mauritius over Christmas / New Year. Here are our dates, party size and hotel:"
           }
         />
+        <LastMinuteBar />
       </InfoPage>
     </>
   );
