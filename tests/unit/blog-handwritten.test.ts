@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HANDWRITTEN_POSTS, HANDWRITTEN_POSTS_FR } from '@/lib/content/blog-handwritten';
 import { formatPostDate, getPost, localisedPost, posts, RELATED_POSTS } from '@/lib/content/blog';
+import { MONTH_GUIDES, MONTH_NAV } from '@/lib/content/month-guides';
 
 describe('hand-written blog posts', () => {
   it('are merged into the blog with their own publish date', () => {
@@ -22,7 +23,7 @@ describe('hand-written blog posts', () => {
   it('take over a generated post without moving any other post’s date', () => {
     const december = getPost('mauritius-in-december')!;
     expect(december.title).toMatch(/2026/);
-    expect(december.dateModified).toBe('2026-10-17');
+    expect(december.dateModified).toBe('2026-12-07');
     // Generated dates come from the index in _blog.gen.ts: the first and the post after the replaced
     // one must keep theirs (2026-06-17, then 5 days apart).
     expect(getPost('best-time-to-visit-mauritius')!.datePublished).toBe('2026-06-17');
@@ -57,6 +58,23 @@ describe('hand-written blog posts', () => {
     for (const [slug, related] of Object.entries(RELATED_POSTS)) {
       expect(getPost(slug)).not.toBeNull();
       for (const r of related) expect(getPost(r)).not.toBeNull();
+    }
+  });
+
+  it('give each month guide matching English and French highlights for a real post', () => {
+    for (const slug of MONTH_NAV.map((m) => m.slug)) expect(getPost(slug)).not.toBeNull();
+    for (const [slug, { en, fr }] of Object.entries(MONTH_GUIDES)) {
+      expect(getPost(slug)).not.toBeNull();
+      expect(MONTH_NAV.some((m) => m.slug === slug)).toBe(true);
+      for (const key of ['badges', 'stats', 'why', 'know', 'ctas'] as const) {
+        expect(fr[key]).toHaveLength(en[key].length);
+      }
+      expect(fr.ctas.map((c) => c.href)).toEqual(en.ctas.map((c) => c.href));
+    }
+    // The headline figures must match the article's own "at a glance" section.
+    const glance = getPost('mauritius-in-december')!.sections[0]!.paragraphs.join(' ');
+    for (const value of ['29 to 31 °C', '27 to 28 °C', '05:30', '18:50']) {
+      expect(glance).toContain(value);
     }
   });
 });

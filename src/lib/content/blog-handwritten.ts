@@ -106,9 +106,10 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
       // Was a generated post (synthetic date 2026-01-28, kept so its place in the index doesn't move).
       // Rewritten on 2026-10-17 for the December 2026 season: real dates, live tour prices, our own
       // weather and cancellation rules. Check the prices and the dates again before December 2027.
+      // 2026-12-07: gained the month-guide highlights (month-guides.ts) above the article.
       slug: 'mauritius-in-december',
       datePublished: '2026-01-28',
-      dateModified: '2026-10-17',
+      dateModified: '2026-12-07',
       title: 'Mauritius in December 2026: Weather, Festive Dates and What to Book',
       metaTitle: 'Mauritius in December 2026: Weather, Prices & What to Do',
       metaDescription:

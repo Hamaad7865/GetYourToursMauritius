@@ -15,6 +15,8 @@ import {
 import { activitiesBySlug } from '@/lib/seo/landing';
 import { ActivityGrid } from '@/components/catalogue/ActivityGrid';
 import { RecordInterest } from '@/components/gyg/RecordInterest';
+import { MonthGuideHighlights, MonthGuideNav } from '@/components/content/MonthGuide';
+import { MONTH_GUIDES, MONTH_NAV } from '@/lib/content/month-guides';
 import { articleJsonLd, breadcrumbListJsonLd, faqPageJsonLd } from '@/lib/seo/jsonld';
 import { SITE, OG_IMAGE } from '@/lib/seo/site';
 import { fitSnippet } from '@/lib/seo/snippet';
@@ -76,6 +78,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!p) notFound();
   const hub = POST_HUBS[p.slug];
   const interestTopic = postInterestTopic(slug);
+  const monthGuide = MONTH_GUIDES[p.slug]?.[locale];
+  const inMonthNav = MONTH_NAV.some((m) => m.slug === p.slug);
   const t = await getT();
 
   return (
@@ -133,6 +137,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </nav>
 
         <article className="max-w-3xl">
+          {monthGuide && (
+            <MonthGuideHighlights
+              guide={
+                // The "#book" button jumps to the tour grid below; drop it when there is no grid.
+                tours.length > 0
+                  ? monthGuide
+                  : { ...monthGuide, ctas: monthGuide.ctas.filter((c) => !c.href.startsWith('#')) }
+              }
+            />
+          )}
           {p.sections.map((section) => (
             <section key={section.heading} className="mt-8 first:mt-0">
               <h2 className="text-[22px] font-extrabold tracking-tight text-ink">
@@ -171,13 +185,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </div>
             </section>
           )}
+
+          {inMonthNav && <MonthGuideNav current={p.slug} locale={locale} />}
         </article>
 
         {/* The tours this guide is about (see tour-links.ts), and the landing page that sells them.
             Guides are where most of the site's search visitors arrive; without this they had no way
             from the article to a tour except the header. Inline French: two labels. */}
         {tours.length > 0 && (
-          <section className="mt-12 border-t border-ink/10 pt-8">
+          <section id="book" className="mt-12 scroll-mt-28 border-t border-ink/10 pt-8">
             <h2 className="text-[20px] font-extrabold tracking-tight text-ink">
               {locale === 'fr' ? 'Réservez l’expérience' : 'Book the experience'}
             </h2>
