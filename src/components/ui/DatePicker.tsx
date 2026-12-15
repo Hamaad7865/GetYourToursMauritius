@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { monthCells } from '@/lib/calendar/month';
+import { clampMonth, monthCells } from '@/lib/calendar/month';
 import { nominalDayKey } from '@/lib/services/day-key';
 import { formatLocaleDate } from '@/lib/i18n/format';
 import { usePreferences, useT } from '@/components/site/PreferencesProvider';
@@ -113,13 +113,8 @@ export function DatePicker({
     [minKey, maxKey],
   );
 
-  const clampView = useCallback(
-    (d: Date) => {
-      const y = Math.min(Math.max(d.getFullYear(), minY), maxY);
-      return new Date(y, d.getMonth(), 1);
-    },
-    [minY, maxY],
-  );
+  // Keep the month on view inside min/max — the whole month, not just the year (see clampMonth).
+  const clampView = useCallback((d: Date) => clampMonth(d, minKey, maxKey), [minKey, maxKey]);
 
   // On open: land on the selected month (or today, clamped), reset to the day grid, and aim the
   // keyboard cursor at the selection / today so the first arrow key has somewhere sensible to move.
