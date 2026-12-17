@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildInquiryMessage,
+  inquiryEstimateLines,
+  inquiryPartyText,
   inquiryReady,
   packInquiryContact,
   type InquiryDetails,
+  type InquiryEstimate,
 } from '@/lib/catalogue/inquiry';
 
 const FULL: InquiryDetails = {
@@ -49,6 +52,87 @@ describe('buildInquiryMessage', () => {
 
   it('falls back to "Flexible" when no date is chosen', () => {
     expect(buildInquiryMessage({ ...FULL, date: '' })).toContain('Preferred date: Flexible');
+  });
+});
+
+/** A private catamaran for 4 with two lobster lunches — the request the owner asked to be priced. */
+const ESTIMATE: InquiryEstimate = {
+  optionName: 'Private catamaran',
+  vehicleName: null,
+  guests: 4,
+  bands: null,
+  baseEur: 650,
+  supplements: [{ name: 'Lobster lunch', qty: 2, unitEur: 35 }],
+  totalEur: 720,
+};
+
+describe('inquiryPartyText', () => {
+  it('counts heads with the right noun', () => {
+    expect(inquiryPartyText({ guests: 4, bands: null })).toBe('4 people');
+    expect(inquiryPartyText({ guests: 1, bands: null })).toBe('1 person');
+  });
+
+  it('lists the age bands when the option is age-banded', () => {
+    expect(
+      inquiryPartyText({
+        guests: 3,
+        bands: [
+          { label: 'Adult', qty: 2 },
+          { label: 'Child', qty: 1 },
+        ],
+      }),
+    ).toBe('2 × Adult, 1 × Child');
+  });
+});
+
+describe('inquiryEstimateLines', () => {
+  it('itemises the tour, each supplement and the total, in EUR', () => {
+    expect(inquiryEstimateLines(ESTIMATE)).toEqual([
+      'Price estimate (from the website):',
+      '- Private catamaran · 4 people: €650',
+      '- Lobster lunch × 2 (€35 per person): €70',
+      'Estimated total: €720',
+    ]);
+  });
+
+  it('names the vehicle and drops a missing option name', () => {
+    const lines = inquiryEstimateLines({
+      ...ESTIMATE,
+      optionName: null,
+      vehicleName: 'Sedan',
+      guests: 3,
+      supplements: [],
+      baseEur: 70,
+      totalEur: 70,
+    });
+    expect(lines[1]).toBe('- Sedan · 3 people: €70');
+  });
+
+  it('keeps cents and marks a free supplement as included', () => {
+    const lines = inquiryEstimateLines({
+      ...ESTIMATE,
+      supplements: [
+        { name: 'Lobster lunch', qty: 3, unitEur: 32.5 },
+        { name: 'Snorkelling gear', qty: 4, unitEur: 0 },
+      ],
+      totalEur: 747.5,
+    });
+    expect(lines).toContain('- Lobster lunch × 3 (€32.50 per person): €97.50');
+    expect(lines).toContain('- Snorkelling gear × 4: included');
+    expect(lines).toContain('Estimated total: €747.50');
+  });
+});
+
+describe('buildInquiryMessage with an estimate', () => {
+  it('appends the price block after the contact details', () => {
+    const msg = buildInquiryMessage({ ...FULL, people: 4, estimate: ESTIMATE });
+    expect(msg).toContain('Lobster lunch × 2 (€35 per person): €70');
+    expect(msg).toContain('Estimated total: €720');
+    expect(msg.indexOf('Email: jane@example.com')).toBeLessThan(msg.indexOf('Price estimate'));
+  });
+
+  it('carries no price block when the page could not price the request', () => {
+    expect(buildInquiryMessage({ ...FULL, estimate: null })).not.toContain('Price estimate');
   });
 });
 

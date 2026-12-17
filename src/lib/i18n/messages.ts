@@ -1192,6 +1192,17 @@ export const fr: Record<string, string> = {
   'Phone / WhatsApp number': 'Numéro de téléphone / WhatsApp',
   'Fill in your name, email, phone, date and party size first.':
     'Veuillez d’abord renseigner votre nom, e-mail, téléphone, date et nombre de personnes.',
+  'Your estimated price': 'Votre prix estimé',
+  'Change options or extras': 'Modifier les options ou les suppléments',
+  // InquiryPriceCard — the always-open price estimate on the same pages
+  'Price estimate': 'Estimation du prix',
+  'See your price before you send your request':
+    'Découvrez votre prix avant d’envoyer votre demande',
+  'Based on our current prices. We confirm availability and the final price when we reply to your request.':
+    'Selon nos tarifs actuels. Nous confirmons la disponibilité et le prix final en répondant à votre demande.',
+  'We’ll send you the price for your group when we reply.':
+    'Nous vous indiquerons le prix pour votre groupe dans notre réponse.',
+  'Continue to your request': 'Continuer vers votre demande',
   'Send via WhatsApp': 'Envoyer via WhatsApp',
   'Send by email': 'Envoyer par e-mail',
   'Request noted': 'Demande enregistrée',

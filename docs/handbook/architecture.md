@@ -268,8 +268,18 @@ instead of `BookingWidget`/`BookingOptionCard` (branch in `app/(site)/activities
 `activity.extra.inquiryOnly`); the customer sends trip details straight to the owner via a `wa.me`/`mailto:`
 link (pre-filled, client-side, same pattern as the car/scooter rental widget), and a best-effort
 `POST /api/v1/leads` row (existing endpoint, `interestActivityId` set) gives staff a durable record in
-`/admin/leads` even if that send fails. There is no price reconciliation because there is no price to
-reconcile — the "From €X" shown is the plain `fromPriceEur` display value, an estimate only.
+`/admin/leads` even if that send fails.
+
+The customer still sees a price before asking (owner request, 2026-12-17: private tours booked by
+WhatsApp showed no option or lobster-lunch prices). `InquiryPriceCard` sits where `BookingOptionCard`
+would and is always open: option picker, party steppers and the supplements, with an itemised
+**estimate**. Every figure is `BookingProvider`'s (the same `pricing.ts` mirror the booking widget
+uses — `baseTotal`, `chosenSupplements`), so a request quotes what an online booking of the same
+selection would show. `InquiryWidget` repeats the total and writes the same breakdown
+(`inquiryEstimateLines()` in `src/lib/catalogue/inquiry.ts`) into the WhatsApp/email text and the
+lead's `message`, so the owner sees what the customer was quoted. It is text only: nothing is held,
+booked or charged, there is no reconciliation, and the owner confirms the final price by hand. Child
+seats are not offered on these pages, so the estimate is the tour plus its supplements.
 
 ---
 

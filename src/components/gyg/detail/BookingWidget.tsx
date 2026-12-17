@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/components/site/LocaleLink';
 import { useBooking } from './BookingProvider';
+import { PartyPicker } from './PartyPicker';
 import { usePreferences, useT } from '@/components/site/PreferencesProvider';
 import { formatLocaleDate } from '@/lib/i18n/format';
 import { isFreeCancellationPolicy, languageName } from '@/lib/catalogue/policy-text';
 import type { Locale } from '@/lib/i18n/config';
 import { Price } from '@/components/site/Price';
-import { ageBandLabel, VEHICLE_BANDS } from '@/lib/services/pricing';
+import { VEHICLE_BANDS } from '@/lib/services/pricing';
 import { activityFromPriceEur } from '@/lib/catalogue/options';
 import {
   IconBolt,
@@ -17,8 +18,6 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconGlobe,
-  IconMinus,
-  IconPlus,
   IconShield,
   IconUsers,
 } from '@/components/ui/icons';
@@ -118,9 +117,6 @@ export function BookingWidget() {
     participants,
     setParticipants,
     isAgeBanded,
-    bandTiers,
-    bandCounts,
-    setBand,
     totalGuests,
     date,
     setDate,
@@ -136,14 +132,9 @@ export function BookingWidget() {
   } = b;
   const isTransport = activity.type === 'transport';
   const isVehicle = activity.pricingMode === 'vehicle';
-  const isGroup = b.groupSize != null;
   // "From" headline: falls back to a private option's base when the activity has no tier prices
   // (private-only), so it reads "From €X per private trip" instead of "On request".
   const headlineFrom = activityFromPriceEur(activity);
-  // The full-price (adult) age band — kept ≥1 so a party is never all-free / infant-only.
-  const primaryBandLabel = bandTiers.length
-    ? bandTiers.reduce((a, t2) => (t2.amountEur > a.amountEur ? t2 : a)).label
-    : null;
   // A vehicle-priced SIGHTSEEING tour (not a transfer) DISPLAYS "per group up to 4 people" — matching
   // the catalogue card. The headline "From €X" is the ENTRY Sedan rate (VEHICLE_BANDS[0], up to 4) and
   // does NOT recompute with the party count, so the label is PINNED to 4: a bigger party auto-prices up
@@ -322,118 +313,7 @@ export function BookingWidget() {
             </button>
             {open === 'parts' && (
               <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-20 rounded-xl border border-ink/15 bg-white p-4 shadow-[0_24px_50px_-22px_rgba(10,46,54,0.4)]">
-                {isAgeBanded ? (
-                  <div className="flex flex-col divide-y divide-ink/[0.08]">
-                    {bandTiers.map((tier) => {
-                      const count = bandCounts[tier.label] ?? 0;
-                      const range = ageBandLabel(tier.minAge, tier.maxAge);
-                      const atCap =
-                        totalGuests >= partyCap ||
-                        (tier.maxGuests != null && count >= tier.maxGuests);
-                      // The full-price (adult) band always keeps ≥1 — no €0 / infant-only bookings.
-                      const isPrimary = tier.label === primaryBandLabel;
-                      return (
-                        <div key={tier.id} className="flex items-center justify-between gap-3 py-2">
-                          <div>
-                            <p className="text-sm font-bold text-ink">{tier.label}</p>
-                            <p className="text-[12px] text-ink-muted">
-                              {range && <span>{range} · </span>}
-                              {tier.amountEur > 0 ? (
-                                <Price eur={tier.amountEur} />
-                              ) : (
-                                <span className="font-bold text-teal-dark">{t('Free')}</span>
-                              )}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2.5">
-                            <button
-                              type="button"
-                              aria-label={`${t('Remove')} ${tier.label}`}
-                              onClick={() => setBand(tier.label, count - 1)}
-                              disabled={isPrimary ? count <= 1 : count <= 0}
-                              className="grid h-11 w-11 place-items-center text-teal disabled:opacity-40"
-                            >
-                              <span className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 hover:border-teal">
-                                <IconMinus width={15} height={15} />
-                              </span>
-                            </button>
-                            <span className="w-6 text-center text-[15px] font-bold tabular-nums text-ink">
-                              {count}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`${t('Add')} ${tier.label}`}
-                              onClick={() => setBand(tier.label, count + 1)}
-                              disabled={atCap}
-                              className="grid h-11 w-11 place-items-center text-teal disabled:opacity-40"
-                            >
-                              <span className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 hover:border-teal">
-                                <IconPlus width={15} height={15} />
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold text-ink">
-                        {activity.pricingMode === 'vehicle'
-                          ? t('Passengers')
-                          : isGroup
-                            ? t('Group size')
-                            : t('Participants')}
-                      </p>
-                      <p className="text-[12px] text-ink-muted">{t('All ages welcome')}</p>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        aria-label={t('Remove participant')}
-                        onClick={() => {
-                          setParticipants(Math.max(1, participants - 1));
-                          touch();
-                        }}
-                        disabled={participants <= 1}
-                        className="grid h-11 w-11 place-items-center text-teal disabled:opacity-40"
-                      >
-                        <span className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 hover:border-teal">
-                          <IconMinus width={15} height={15} />
-                        </span>
-                      </button>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={partyCap}
-                        value={participants}
-                        aria-label={t('Number of participants')}
-                        onChange={(e) => {
-                          const n = parseInt(e.target.value, 10);
-                          if (!Number.isNaN(n)) setParticipants(Math.max(1, Math.min(partyCap, n)));
-                          touch();
-                        }}
-                        className="h-9 w-14 rounded-lg border border-ink/15 text-center text-[15px] font-bold tabular-nums text-ink outline-none focus:border-teal [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-                      />
-                      <button
-                        type="button"
-                        aria-label={t('Add participant')}
-                        onClick={() => {
-                          setParticipants(Math.min(partyCap, participants + 1));
-                          touch();
-                        }}
-                        disabled={participants >= partyCap}
-                        className="grid h-11 w-11 place-items-center text-teal disabled:opacity-40"
-                      >
-                        <span className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 hover:border-teal">
-                          <IconPlus width={15} height={15} />
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                )}
+                <PartyPicker partyCap={partyCap} />
                 {isAgeBanded && b.total != null && (
                   <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
                     <span className="text-[13px] text-ink-muted">{t('Total')}</span>

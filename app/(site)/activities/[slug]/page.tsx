@@ -11,6 +11,7 @@ import { SetEnquiryContext } from '@/components/site/EnquiryContext';
 import { Gallery } from '@/components/gyg/detail/Gallery';
 import { BookingWidget } from '@/components/gyg/detail/BookingWidget';
 import { InquiryWidget } from '@/components/gyg/detail/InquiryWidget';
+import { InquiryPriceCard } from '@/components/gyg/detail/InquiryPriceCard';
 import { BookingProvider } from '@/components/gyg/detail/BookingProvider';
 import { MobileBookBar } from '@/components/gyg/detail/MobileBookBar';
 import { BookingOptionCard } from '@/components/gyg/detail/BookingOptionCard';
@@ -294,24 +295,7 @@ export default async function ActivityDetailPage({
                 id="book"
                 className="relative z-30 order-last mt-8 lg:order-none lg:col-start-2 lg:row-start-1 lg:mb-0 lg:mt-0 lg:sticky lg:top-6"
               >
-                {isInquiryOnly ? (
-                  <InquiryWidget
-                    activity={{
-                      id: activity.id,
-                      slug: activity.slug,
-                      title: activity.title,
-                      fromPriceEur: activity.fromPriceEur,
-                      unitLabel:
-                        activity.pricingMode === 'vehicle'
-                          ? 'per vehicle'
-                          : activity.pricingMode === 'per_group'
-                            ? 'per group'
-                            : 'per person',
-                    }}
-                  />
-                ) : (
-                  <BookingWidget />
-                )}
+                {isInquiryOnly ? <InquiryWidget activityId={activity.id} /> : <BookingWidget />}
               </aside>
 
               {/* Gallery + ALL content share ONE normal-flow column so the description can NEVER overlap the
@@ -337,7 +321,10 @@ export default async function ActivityDetailPage({
                   <SightseeingHighlights durationMinutes={activity.durationMinutes} />
                 )}
 
-                {!isInquiryOnly && <BookingOptionCard />}
+                {/* Bookable tours reveal the option card on Check availability; a request-only tour
+                    (private trip by WhatsApp, skydiving…) shows its always-open price estimate here
+                    instead, so the customer sees the option, lobster-lunch etc. prices before asking. */}
+                {isInquiryOnly ? <InquiryPriceCard /> : <BookingOptionCard />}
 
                 {showLoved && <LovedBanner ratingAvg={ratingAvg} ratingCount={ratingCount} />}
 

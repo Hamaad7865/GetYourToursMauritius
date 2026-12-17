@@ -73,6 +73,14 @@ export interface BookingActivity {
   supplements: TourSupplement[];
 }
 
+/** One chosen supplement as carried downstream (cart line, checkout URL, WhatsApp request). */
+export interface ChosenSupplement {
+  id: string;
+  name: string;
+  unitEur: number;
+  qty: number;
+}
+
 /** Pickup/drop-off point captured in the widget (coords drive the transport fare; text is for records). */
 export interface PickupPoint {
   address: string;
@@ -162,6 +170,12 @@ interface BookingState {
   unitLabel: string;
   /** Live total for the current selection, or null if not computable. */
   total: number | null;
+  /** The tour's own price for the current selection (option × party, or the vehicle / private trip),
+   *  before child seats and supplements; null if not computable. `total` = this + both add-ons. */
+  baseTotal: number | null;
+  /** The supplements actually chosen (positive counts only, clamped to the party), with the unit
+   *  price each was shown at. Display/hand-off only — api_book re-prices every id itself. */
+  chosenSupplements: ChosenSupplement[];
   /** The per-UNIT price (per vehicle / per group / per head), excluding the child-seat add-on — what
    *  the cart stores so it isn't double-multiplied by the party. */
   unitPriceEur: number;
@@ -604,7 +618,7 @@ export function BookingProvider({
     ) / 100;
   /** The chosen supplements as posted/carried downstream: only positive counts, clamped. `name` and
    *  `unitEur` ride for display — api_book re-prices by id. */
-  const chosenSupplements = activity.supplements
+  const chosenSupplements: ChosenSupplement[] = activity.supplements
     .map((s) => ({
       id: s.id,
       name: s.name,
@@ -796,6 +810,8 @@ export function BookingProvider({
     maxParticipants,
     unitLabel,
     total,
+    baseTotal,
+    chosenSupplements,
     unitPriceEur,
     vehicleName,
     priceLabel,

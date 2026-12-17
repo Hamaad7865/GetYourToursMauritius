@@ -6,44 +6,73 @@ import { useT } from '@/components/site/PreferencesProvider';
 import { useWhatsAppNumber } from '@/components/site/WhatsAppNumberProvider';
 import { useToast } from '@/components/site/ToastProvider';
 import { Price } from '@/components/site/Price';
-import { buildInquiryMessage, inquiryReady, packInquiryContact } from '@/lib/catalogue/inquiry';
+import {
+  buildInquiryMessage,
+  inquiryEstimateLines,
+  inquiryReady,
+  packInquiryContact,
+} from '@/lib/catalogue/inquiry';
+import { activityFromPriceEur } from '@/lib/catalogue/options';
+import { VEHICLE_BANDS } from '@/lib/services/pricing';
 import { IconCalendar, IconChat, IconMail } from '@/components/ui/icons';
 import { DatePicker } from '@/components/ui/DatePicker';
-
-export interface InquiryActivity {
-  id: string;
-  slug: string;
-  title: string;
-  fromPriceEur: number | null;
-  /** English unit-label key ('per person' | 'per group' | 'per vehicle'), passed through t(). */
-  unitLabel: string;
-}
+import { useBooking } from './BookingProvider';
+import { PartyPicker } from './PartyPicker';
+import { useInquiryEstimate, useInquiryTourLabel } from './InquiryPriceCard';
 
 /**
- * Replaces BookingWidget for `extra.inquiryOnly` activities (e.g. skydiving) that need personal
- * planning instead of an instant slot pick: no hold, no availability check, no payment. Collects
- * trip details and hands them to the customer's own WhatsApp/email app to send — a lead row is
- * also captured (POST /api/v1/leads, best-effort) so the request shows up in /admin/leads even if
- * the customer's send fails or they never follow through.
+ * Replaces BookingWidget for `extra.inquiryOnly` activities (a private tour booked over WhatsApp,
+ * skydiving…) that need personal planning instead of an instant slot pick: no hold, no availability
+ * check, no payment. Collects trip details and hands them to the customer's own WhatsApp/email app to
+ * send — a lead row is also captured (POST /api/v1/leads, best-effort) so the request shows up in
+ * /admin/leads even if the customer's send fails or they never follow through.
+ *
+ * The party, option and supplements are picked in InquiryPriceCard (in the page body, like the
+ * booking flow's option card) — both read BookingProvider, so this widget shows the same estimated
+ * total and writes the same itemised price into the message and the lead. The customer sees what
+ * their request costs before sending it; the owner sees what they were quoted.
  */
-export function InquiryWidget({ activity }: { activity: InquiryActivity }) {
+export function InquiryWidget({ activityId }: { activityId: string }) {
   const t = useT();
   const waNumber = useWhatsAppNumber();
   const { showToast } = useToast();
+  const b = useBooking();
+  const estimate = useInquiryEstimate();
+  const tourLabel = useInquiryTourLabel(estimate, b.activity.title);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [date, setDate] = useState('');
-  const [people, setPeople] = useState(2);
   const [company, setCompany] = useState(''); // honeypot — must stay empty for real users
   const [touched, setTouched] = useState(false);
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  const details = { activityTitle: activity.title, name, email, phone, date, people };
+  // "From" headline: falls back to a private option's base when the activity has no tier prices
+  // (private-only), so it reads "From €X per private trip" instead of "On request".
+  const headlineFrom = activityFromPriceEur(b.activity);
+  // Same unit wording as BookingWidget / MobileBookBar for the option the page opens on.
+  const unitLabelText =
+    b.activity.pricingMode === 'vehicle' && b.activity.type !== 'transport'
+      ? t('per group up to {n} people', { n: VEHICLE_BANDS[0]!.max })
+      : b.groupSize != null
+        ? t('per group up to {n} people', { n: b.groupSize })
+        : t(b.unitLabel);
+  // No option means no InquiryPriceCard (nothing to price) — the party count then lives here.
+  const hasPriceCard = b.activity.options.length > 0;
+
+  const details = {
+    activityTitle: b.activity.title,
+    name,
+    email,
+    phone,
+    date,
+    people: b.totalGuests,
+    estimate,
+  };
   const ready = inquiryReady(details);
   const message = buildInquiryMessage(details);
   const mailHref = `mailto:${SITE.email}?subject=${encodeURIComponent(
-    `Trip request — ${activity.title}`,
+    `Trip request — ${b.activity.title}`,
   )}&body=${encodeURIComponent(message)}`;
 
   function submitLead() {
@@ -53,8 +82,11 @@ export function InquiryWidget({ activity }: { activity: InquiryActivity }) {
       body: JSON.stringify({
         name: name.trim(),
         contact: packInquiryContact(details),
-        interestActivityId: activity.id,
+        interestActivityId: activityId,
         source: 'activity_inquiry',
+        // The itemised estimate the customer was shown — /admin/leads and the owner's alert print it
+        // as the enquiry's message. Text only: no price is ever posted to a booking endpoint.
+        message: estimate ? inquiryEstimateLines(estimate).join('\n') : undefined,
         company,
       }),
     }).catch(() => {
@@ -89,14 +121,45 @@ export function InquiryWidget({ activity }: { activity: InquiryActivity }) {
         <div className="flex items-baseline gap-2">
           <span className="text-[13px] text-ink-muted">{t('From')}</span>
           <span className="text-[30px] font-extrabold tracking-tight text-ink">
-            {activity.fromPriceEur != null ? (
-              <Price eur={activity.fromPriceEur} />
-            ) : (
-              t('On request')
-            )}
+            {headlineFrom != null ? <Price eur={headlineFrom} /> : t('On request')}
           </span>
         </div>
-        <div className="text-[13px] text-ink-muted">{t(activity.unitLabel)}</div>
+        <div className="text-[13px] text-ink-muted">
+          {unitLabelText}
+          {b.privateCfg != null && <> · {t('up to {n} people', { n: b.privateCfg.included })}</>}
+        </div>
+
+        {/* The live estimate for the selection made in the price card (or below, with no options). */}
+        {estimate && (
+          <div className="mt-4 rounded-xl bg-teal/5 px-3.5 py-3" aria-live="polite">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[12.5px] font-bold text-teal-dark">
+                {t('Your estimated price')}
+              </span>
+              <span className="text-[20px] font-extrabold tracking-tight text-ink">
+                <Price eur={estimate.totalEur} />
+              </span>
+            </div>
+            <div className="mt-0.5 text-[12px] leading-snug text-ink/70">
+              {tourLabel}
+              {estimate.supplements.map((s, i) => (
+                <span key={`${s.name}-${i}`}>
+                  {' '}
+                  + {s.name} × {s.qty}
+                </span>
+              ))}
+            </div>
+            {hasPriceCard && (
+              <a
+                href="#price-estimate"
+                className="mt-1 inline-block text-[12px] font-bold text-teal-dark underline underline-offset-2"
+              >
+                {t('Change options or extras')}
+              </a>
+            )}
+          </div>
+        )}
+
         <p className="mt-3 text-[13px] leading-relaxed text-ink/70">
           {t(
             'This experience needs personal planning. Send us your trip details and we’ll confirm availability and the final price directly.',
@@ -125,27 +188,15 @@ export function InquiryWidget({ activity }: { activity: InquiryActivity }) {
             <span className={labelClass}>{t('Name')}</span>
             <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="block">
-              <span className={labelClass}>{t('Preferred date')}</span>
-              <DatePicker value={date} min={todayStr} onChange={setDate} className={inputClass} />
-            </label>
-            <label className="block">
-              <span className={labelClass}>{t('People')}</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={99}
-                className={inputClass}
-                value={people}
-                onChange={(e) => {
-                  const n = parseInt(e.target.value, 10);
-                  setPeople(Number.isNaN(n) ? 1 : Math.max(1, Math.min(99, n)));
-                }}
-              />
-            </label>
-          </div>
+          <label className="block">
+            <span className={labelClass}>{t('Preferred date')}</span>
+            <DatePicker value={date} min={todayStr} onChange={setDate} className={inputClass} />
+          </label>
+          {!hasPriceCard && (
+            <div className="rounded-xl border border-ink/15 px-3.5 py-2.5">
+              <PartyPicker partyCap={b.maxParticipants} />
+            </div>
+          )}
           <label className="block">
             <span className={labelClass}>{t('Phone / WhatsApp number')}</span>
             <input
