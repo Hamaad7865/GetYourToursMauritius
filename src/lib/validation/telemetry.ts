@@ -15,6 +15,9 @@ export const clientErrorReportSchema = z.object({
   digest: z.string().max(100).optional(),
   url: z.string().max(500).optional(),
   ua: z.string().max(300).optional(),
+  /** What was thrown or rejected ('TypeError', 'Error from another frame or browser script',
+   *  'string', 'Event'…) — tells our own errors from a browser's or a third party's. */
+  thrownType: z.string().max(80).optional(),
 });
 export type ClientErrorReportInput = z.infer<typeof clientErrorReportSchema>;
 

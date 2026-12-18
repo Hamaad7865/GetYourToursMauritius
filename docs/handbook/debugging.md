@@ -185,6 +185,15 @@ Note that 5xx bodies carry **only** a generic message plus the `errorId`. That i
 detail (which env var is missing, upstream specifics) is logged, never returned. Don't try to debug a
 500 from the response body — take the id to `error_logs`.
 
+**A crash reported from a customer's browser** (`source = 'browser'`, event `client_error`) carries
+`thrownType` (in Grafana, and in the row's `context`), which says what was thrown. A name like
+`TypeError` means an error from our own bundle, so read the stack. `… from another frame or browser
+script` means it came from outside our code, such as an iframe or a script the browser itself injects
+(Chrome on iPhone does this); the stack is still kept and names the file. `string`, `Event` or
+`Object` means something rejected with a non-error value. Reports from before 2026-12-18 have no
+`thrownType`, and an error from another frame arrived with no stack (the "Error: Ma" reports from
+iPhone Chrome). The values come from `describeThrown()` in `src/lib/client-error-report.ts`.
+
 ### 1.6 The database itself
 
 Often the fastest answer to "what state is this booking actually in":

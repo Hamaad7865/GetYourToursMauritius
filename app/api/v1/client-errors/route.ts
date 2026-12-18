@@ -45,8 +45,9 @@ export const POST = apiHandler(async (req) => {
     // The page the customer was on — the browser-side equivalent of a route.
     route: report.url,
     userAgent: report.ua,
-    // `kind` is already the row's error_name; keep the script source + boundary digest here.
-    context: { scriptSource: report.source, digest: report.digest },
+    // `kind` is already the row's error_name; keep the script source, boundary digest and the type of
+    // the thrown value here.
+    context: { scriptSource: report.source, digest: report.digest, thrownType: report.thrownType },
   });
   return jsonOk({ received: true }, { status: 202 });
 });

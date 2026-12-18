@@ -1,4 +1,4 @@
-import { reportClientError } from '@/lib/client-error-report';
+import { describeThrown, reportClientError } from '@/lib/client-error-report';
 import { CHUNK_RELOAD_FLAG, reloadOnceForStaleChunks } from '@/lib/stale-chunk-reload';
 
 /**
@@ -18,11 +18,15 @@ window.addEventListener('load', () => {
 });
 
 window.addEventListener('error', (event) => {
+  // event.error is absent for a cross-origin "Script error." — only describe a value that exists.
+  const thrown = event.error != null ? describeThrown(event.error) : null;
   reportClientError({
     kind: 'window.error',
     message: event.message || 'Uncaught error',
-    stack: event.error instanceof Error ? event.error.stack : undefined,
-    source: event.filename,
+    stack: thrown?.stack,
+    // Line and column point at the failing statement even when there is no stack.
+    source: event.filename ? `${event.filename}:${event.lineno}:${event.colno}` : undefined,
+    thrownType: thrown?.type,
   });
   // Report FIRST, then recover: the reload discards this page, and the report is already on its way.
   reloadOnceForStaleChunks(event.message || '', event.error);
@@ -30,11 +34,14 @@ window.addEventListener('error', (event) => {
 
 window.addEventListener('unhandledrejection', (event) => {
   const reason = event.reason;
-  const message = reason instanceof Error ? reason.message : String(reason);
+  // Keeps the stack of an error from another frame or a browser-injected script too, and names what
+  // the reason was — an "Error: Ma" with no stack (Dec 2026) could not be traced without both.
+  const { message, stack, type } = describeThrown(reason);
   reportClientError({
     kind: 'unhandledrejection',
     message,
-    stack: reason instanceof Error ? reason.stack : undefined,
+    stack,
+    thrownType: type,
   });
   // A failed `import()` rejects rather than throwing, so the stale-chunk case lands here as often as
   // it lands on window.error.

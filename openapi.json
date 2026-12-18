@@ -16226,6 +16226,10 @@
                   "ua": {
                     "type": "string",
                     "maxLength": 300
+                  },
+                  "thrownType": {
+                    "type": "string",
+                    "maxLength": 80
                   }
                 },
                 "required": [
