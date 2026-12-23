@@ -6,7 +6,7 @@ import type { BmtActivity } from '@/lib/planner/our-activities';
 import type { TripDayPlan } from '@/lib/planner/trip';
 import { computePlannerRoute } from '@/lib/planner/route';
 import { fmtDur, type PlannerPoint } from './planner-constants';
-import { SITE } from '@/lib/seo/site';
+import { SITE, SITE_PHONES_TEXT } from '@/lib/seo/site';
 import { useT } from '@/components/site/PreferencesProvider';
 import { Price } from '@/components/site/Price';
 
@@ -204,7 +204,7 @@ export function PlannerPrintSheet({
       )}
 
       <footer className="mt-5 border-t border-black/30 pt-2 text-[9.5pt]">
-        {SITE.legalName} · {SITE.phone} · {SITE.email}
+        {SITE.legalName} · {SITE_PHONES_TEXT} · {SITE.email}
       </footer>
     </div>
   );

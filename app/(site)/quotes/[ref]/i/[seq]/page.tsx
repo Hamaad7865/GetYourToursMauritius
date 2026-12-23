@@ -13,6 +13,7 @@ import {
   quoteInstallmentPagePath,
 } from '@/lib/quotes/link-cookie';
 import { resolveInstallmentForToken } from '@/lib/quotes/resolve';
+import { PhoneLinks } from '@/components/site/PhoneLinks';
 import { SITE } from '@/lib/seo/site';
 
 export const runtime = 'edge';
@@ -115,13 +116,7 @@ export default async function QuoteInstallmentPage({
             or{' '}
             {/* A real link, as on every other page: a bare number is what iPhone Safari rewrites into
                 its own <a> before hydration (React error #418). */}
-            <a
-              href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-              className="font-medium text-teal hover:text-teal-dark"
-            >
-              {SITE.phone}
-            </a>
-            .
+            <PhoneLinks className="font-medium text-teal hover:text-teal-dark" />.
           </p>
         </div>
       </main>

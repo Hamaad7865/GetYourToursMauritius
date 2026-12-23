@@ -1,4 +1,4 @@
-import { SITE } from '@/lib/seo/site';
+import { SITE, SITE_PHONES_TEXT } from '@/lib/seo/site';
 import type { DocumentIssuer } from '@/lib/documents/model';
 
 /**
@@ -20,5 +20,5 @@ export const DOCUMENT_ISSUER: DocumentIssuer = {
   region: SITE.region,
   country: 'Mauritius',
   email: SITE.email,
-  phone: SITE.phone,
+  phone: SITE_PHONES_TEXT,
 };

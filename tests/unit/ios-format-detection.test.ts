@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { PhoneLinks } from '@/components/site/PhoneLinks';
+import { SITE_PHONES } from '@/lib/seo/site';
 
 /**
  * iPhone Safari rewrites a page BEFORE React hydrates it: a phone number, date, address or email that
@@ -34,7 +38,16 @@ describe('iOS Safari data detectors', () => {
   it.each(QUOTE_PAGES)('%s links the phone number instead of printing bare text', (file) => {
     const src = readFileSync(file, 'utf8');
     // A bare `{SITE.phone}` text node is exactly what Safari wraps in its own <a>.
-    expect(src).not.toMatch(/or \{SITE\.phone\}\./);
-    expect(src).toMatch(/href=\{`tel:\$\{SITE\.phone\.replace\(/);
+    expect(src).not.toMatch(/\{SITE\.phone|\{SITE_PHONES/);
+    expect(src).toContain('<PhoneLinks');
+  });
+
+  it('PhoneLinks wraps every number in its own tel: link', () => {
+    const html = renderToStaticMarkup(createElement(PhoneLinks));
+    for (const phone of SITE_PHONES) {
+      expect(html).toContain(
+        `<a href="tel:${phone.replace(/\s/g, '')}" class="whitespace-nowrap">${phone}</a>`,
+      );
+    }
   });
 });

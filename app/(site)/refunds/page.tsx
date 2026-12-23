@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/site/LocaleLink';
 import { InfoPage, EnquireRow } from '@/components/site/InfoPage';
 import { LegalArticle, LegalSection, P, LegalList, Callout } from '@/components/site/Legal';
+import { PhoneLinks } from '@/components/site/PhoneLinks';
 import { SITE } from '@/lib/seo/site';
 import { getLocale, getT } from '@/lib/i18n/server';
 import { localeAlternates } from '@/lib/i18n/routing';
@@ -94,9 +95,8 @@ export default async function RefundsPage() {
           <LegalList
             items={[
               <>
-                <strong>WhatsApp or call</strong> us on{' '}
-                <a href={`tel:${SITE.phone.replace(/\s+/g, '')}`}>{SITE.phone}</a> with your booking
-                reference (it starts with <strong>BMT</strong>).
+                <strong>WhatsApp or call</strong> us on <PhoneLinks /> with your booking reference
+                (it starts with <strong>BMT</strong>).
               </>,
               <>
                 <strong>Email</strong> <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from the

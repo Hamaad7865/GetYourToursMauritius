@@ -30,6 +30,8 @@ describe('INVOICE_BUSINESS contact address', () => {
     expect(INVOICE_BUSINESS.legalName).toBe(SITE.legalName);
     expect(INVOICE_BUSINESS.brn).toBeTruthy();
     expect(INVOICE_BUSINESS.vat).toBeTruthy();
-    expect(INVOICE_BUSINESS.phone).toBe(SITE.phone);
+    // Both lines print on the invoice, not just the primary.
+    expect(INVOICE_BUSINESS.phone).toContain(SITE.phone);
+    expect(INVOICE_BUSINESS.phone).toContain(SITE.phoneSecondary);
   });
 });

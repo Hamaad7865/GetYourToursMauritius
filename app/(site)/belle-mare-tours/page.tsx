@@ -13,7 +13,8 @@ import {
 } from '@/components/seo/LandingSections';
 import { breadcrumbListJsonLd, faqPageJsonLd, itemListJsonLd } from '@/lib/seo/jsonld';
 import { featuredActivities } from '@/lib/seo/landing';
-import { SITE, OG_IMAGE } from '@/lib/seo/site';
+import { SITE, SITE_PHONES, OG_IMAGE } from '@/lib/seo/site';
+import { getWhatsAppNumber } from '@/lib/settings/whatsapp-number';
 import { getT, getLocale } from '@/lib/i18n/server';
 
 export const runtime = 'edge';
@@ -43,7 +44,9 @@ const DEFAULT_METADATA: Metadata = {
   },
 };
 
-const FAQS_EN = [
+// `waNumber` is the admin-editable number the WhatsApp buttons open, so the answer can never name a
+// different one from the button beside it.
+const faqsEn = (waNumber: string) => [
   {
     q: 'Who are Belle Mare Tours?',
     a: 'Belle Mare Tours Ltd is a licensed Mauritian tour and airport-transfer operator based in Belle Mare on the east coast, run by veteran driver-guide Noorani and his team. We’ve guided visitors around the island for years and are rated 4.8/5 across more than a thousand reviews.',
@@ -69,14 +72,16 @@ const FAQS_EN = [
     q: 'How do I reach you?',
     a:
       'Book online any time, or message us on WhatsApp at ' +
-      SITE.phone +
-      ' for a quick quote or a tailor-made day. We reply in English and French.',
+      waNumber +
+      ' for a quick quote or a tailor-made day. You can also call us on ' +
+      SITE_PHONES.join(' or ') +
+      '. We reply in English and French.',
   },
 ];
 
-// French copy of FAQS_EN, same order/length — feeds both the visible accordion and faqPageJsonLd()
+// French copy of faqsEn, same order/length — feeds both the visible accordion and faqPageJsonLd()
 // so the two can never drift apart (see the file header comment in LandingSections.tsx).
-const FAQS_FR = [
+const faqsFr = (waNumber: string) => [
   {
     q: 'Qui est Belle Mare Tours ?',
     a: 'Belle Mare Tours Ltd est un opérateur mauricien agréé de tours et de transferts aéroport, basé à Belle Mare sur la côte est, dirigé par le chauffeur-guide chevronné Noorani et son équipe. Nous guidons les visiteurs à travers l’île depuis des années et sommes notés 4,8/5 sur plus d’un millier d’avis.',
@@ -102,15 +107,18 @@ const FAQS_FR = [
     q: 'Comment puis-je vous contacter ?',
     a:
       'Réservez en ligne à tout moment, ou écrivez-nous sur WhatsApp au ' +
-      SITE.phone +
-      ' pour un devis rapide ou une journée sur mesure. Nous répondons en anglais et en français.',
+      waNumber +
+      ' pour un devis rapide ou une journée sur mesure. Vous pouvez aussi nous appeler au ' +
+      SITE_PHONES.join(' ou au ') +
+      '. Nous répondons en anglais et en français.',
   },
 ];
 
 export default async function BelleMareToursPage() {
   const t = await getT();
   const locale = await getLocale();
-  const FAQS = locale === 'fr' ? FAQS_FR : FAQS_EN;
+  const waNumber = await getWhatsAppNumber();
+  const FAQS = locale === 'fr' ? faqsFr(waNumber) : faqsEn(waNumber);
   const featured = await featuredActivities({ limit: 6 });
   const homeLabel = t('Home');
   // "Belle Mare Tours" is the brand name — a proper noun, left untranslated everywhere it appears

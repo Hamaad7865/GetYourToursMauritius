@@ -3,6 +3,7 @@ import { overrideMetadata } from '@/lib/seo/override';
 import Link from '@/components/site/LocaleLink';
 import { InfoPage, EnquireRow } from '@/components/site/InfoPage';
 import { LegalArticle, LegalSection, P, Faq, FaqItem } from '@/components/site/Legal';
+import { PhoneLinks } from '@/components/site/PhoneLinks';
 import { SITE } from '@/lib/seo/site';
 import { getT } from '@/lib/i18n/server';
 
@@ -98,8 +99,7 @@ export default async function HelpPage() {
               <Link href="/refunds">{t('Cancellations & refunds')}</Link> {t('page.')}
             </FaqItem>
             <FaqItem q={t('How do I cancel or change my booking?')}>
-              {t('Message us on WhatsApp, call')}{' '}
-              <a href={`tel:${SITE.phone.replace(/\s+/g, '')}`}>{SITE.phone}</a>, {t('or email')}{' '}
+              {t('Message us on WhatsApp, call')} <PhoneLinks />, {t('or email')}{' '}
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a> {t('with your')}{' '}
               <strong>BMT</strong>{' '}
               {t(

@@ -22,7 +22,10 @@ export const SITE = {
   description:
     "Belle Mare Tours — book direct with the operator. Catamaran cruises, dolphin swims, sea walks and island days on Mauritius's east coast, plus airport transfers and car rental. No reseller markup.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  /** Primary number. Also the WhatsApp fallback when the admin setting is unset, so keep it single. */
   phone: '+230 5772 9919',
+  /** Second line, shown next to `phone` everywhere via SITE_PHONES. Calls only — never a wa.me link. */
+  phoneSecondary: '+230 5505 5463',
   street: 'Royal Road, Belle Mare',
   locality: 'Belle Mare',
   region: 'Flacq',
@@ -50,6 +53,17 @@ export const SITE = {
    *  pollute that structured data). */
   googleReview: 'https://g.page/r/CaXU5CDTmIUfEAE/review',
 } as const;
+
+/** Every number customers can call, in display order. Pages render these through `<PhoneLinks>`. */
+export const SITE_PHONES: readonly string[] = [SITE.phone, SITE.phoneSecondary];
+
+/** The same numbers as one line of text, for emails, PDFs and print. */
+export const SITE_PHONES_TEXT = SITE_PHONES.join(' / ');
+
+/** `tel:` link for a displayed number, spaces removed. */
+export function phoneHref(phone: string): string {
+  return `tel:${phone.replace(/\s+/g, '')}`;
+}
 
 /** `SITE.profiles` as the flat array schema.org wants. Derived, so a profile added above is picked up
  *  by the JSON-LD automatically and the two can never drift. */

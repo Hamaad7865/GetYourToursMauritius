@@ -1,4 +1,4 @@
-import { SITE } from '@/lib/seo/site';
+import { SITE, SITE_PHONES_TEXT } from '@/lib/seo/site';
 
 /**
  * The business identity block `buildInvoice` expects, projected from the site-wide SITE constant.
@@ -14,5 +14,5 @@ export const INVOICE_BUSINESS = {
   region: SITE.region,
   country: SITE.country,
   email: SITE.email,
-  phone: SITE.phone,
+  phone: SITE_PHONES_TEXT,
 };

@@ -1,7 +1,7 @@
 import type { TourDetail, TourSummary } from '@/lib/validation/tours';
 import type { PlannerPlace } from '@/lib/validation/planner';
 import { activityFromPriceEur } from '@/lib/catalogue/options';
-import { SITE, SAME_AS } from './site';
+import { SITE, SITE_PHONES, SAME_AS } from './site';
 
 /** The operator's postal address. Shared so every LocalBusiness node we emit carries the SAME one —
  *  `address` is REQUIRED on LocalBusiness (and TravelAgency is a subtype), and a node that declares
@@ -46,7 +46,7 @@ export function organizationJsonLd(): Record<string, unknown> {
     url: SITE.url,
     image: `${SITE.url}/hero-mauritius.jpg`,
     logo: `${SITE.url}/logo.png`,
-    telephone: SITE.phone,
+    telephone: [...SITE_PHONES],
     priceRange: SITE.priceRange,
     areaServed: 'Mauritius',
     knowsLanguage: [...SITE.languages],
@@ -309,7 +309,7 @@ export function reviewsPageJsonLd(
     // Required on LocalBusiness (TravelAgency is one). Validators check each block on its own and do
     // NOT credit the merged entity's address, so omitting it here reported /reviews as invalid.
     address: postalAddress(),
-    telephone: SITE.phone,
+    telephone: [...SITE_PHONES],
     // From the generated stats, not a literal — a re-scrape must not silently desync the schema
     // from the numbers the page displays.
     aggregateRating: {

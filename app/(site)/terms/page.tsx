@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/site/LocaleLink';
 import { InfoPage, EnquireRow } from '@/components/site/InfoPage';
 import { LegalArticle, LegalSection, P, LegalList, Callout } from '@/components/site/Legal';
+import { PhoneLinks } from '@/components/site/PhoneLinks';
 import { SITE } from '@/lib/seo/site';
 import { getLocale, getT } from '@/lib/i18n/server';
 import { localeAlternates } from '@/lib/i18n/routing';
@@ -85,7 +86,7 @@ export default async function TermsPage() {
               </>,
               <>
                 <strong>Contact:</strong> <a href={`mailto:${SITE.email}`}>{SITE.email}</a> ·{' '}
-                <a href={`tel:${SITE.phone.replace(/\s+/g, '')}`}>{SITE.phone}</a>
+                <PhoneLinks />
               </>,
             ]}
           />
@@ -212,8 +213,7 @@ export default async function TermsPage() {
         <LegalSection id="contact" title="Contact">
           <P>
             Questions about these Terms? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>,
-            call <a href={`tel:${SITE.phone.replace(/\s+/g, '')}`}>{SITE.phone}</a>, or see our{' '}
-            <Link href="/help">Help centre</Link>.
+            call <PhoneLinks />, or see our <Link href="/help">Help centre</Link>.
           </P>
           <EnquireRow message="Hi Belle Mare Tours! I have a question about your terms of service." />
         </LegalSection>

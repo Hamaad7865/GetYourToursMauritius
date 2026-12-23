@@ -16,7 +16,7 @@ import {
 } from '@/lib/quotes/link-cookie';
 import { lineSubtotalMinor, quoteTotalMinor } from '@/lib/quotes/totals';
 import { formatScheduleDate, type QuoteInstallmentPreview } from '@/lib/quotes/payment-schedule';
-import { SITE } from '@/lib/seo/site';
+import { SITE, SITE_PHONES_TEXT } from '@/lib/seo/site';
 import { ValidationError } from '@/lib/services/errors';
 
 /**
@@ -284,7 +284,7 @@ export function renderQuoteEmail(input: QuoteEmailInput): RenderedEmail {
   }
   const introNote = input.introNote?.trim() || '';
   const supportEmail = escapeHtml(SITE.email);
-  const supportPhone = escapeHtml(SITE.phone);
+  const supportPhone = escapeHtml(SITE_PHONES_TEXT);
 
   const subject = t('Your {operator} quote {ref}', { operator, ref });
 
@@ -470,7 +470,7 @@ ${introHtml}
   textLines.push(
     t('Something to change? Reply to this email, or contact us at {emailLink} or {phone}.', {
       emailLink: SITE.email,
-      phone: SITE.phone,
+      phone: SITE_PHONES_TEXT,
     }),
   );
   textLines.push('');
@@ -539,7 +539,7 @@ export function renderQuoteBalanceEmail(input: QuoteBalanceEmailInput): Rendered
   const payUrl = `${SITE.url}${quoteBalanceOpenPath(ref, input.linkToken)}`;
   const amount = money(input.currency, input.balanceDueMinor);
   const supportEmail = escapeHtml(SITE.email);
-  const supportPhone = escapeHtml(SITE.phone);
+  const supportPhone = escapeHtml(SITE_PHONES_TEXT);
   const subject = t('The balance on your {operator} booking {ref}', { operator, ref });
 
   const html = `<!-- ${escapeHtml(operator)} balance ${escapeHtml(ref)} -->
@@ -624,7 +624,7 @@ export function renderQuoteBalanceEmail(input: QuoteBalanceEmailInput): Rendered
     '',
     t('Something to change? Reply to this email, or contact us at {emailLink} or {phone}.', {
       emailLink: SITE.email,
-      phone: SITE.phone,
+      phone: SITE_PHONES_TEXT,
     }),
     '',
     operator,

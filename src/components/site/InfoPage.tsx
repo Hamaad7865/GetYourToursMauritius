@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Link from '@/components/site/LocaleLink';
 import { GygHeader } from '@/components/gyg/GygHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
-import { SITE, whatsappUrl } from '@/lib/seo/site';
+import { SITE_PHONES, phoneHref, whatsappUrl } from '@/lib/seo/site';
 import { IconArrowRight, IconChat, IconChevron } from '@/components/ui/icons';
 import { getT } from '@/lib/i18n/server';
 import { getWhatsAppNumber } from '@/lib/settings/whatsapp-number';
@@ -90,20 +90,26 @@ export async function EnquireRow({ message }: { message: string }) {
       <p className="mr-auto text-[15px] font-bold text-ink">
         {t('Ready to book or have a question?')}
       </p>
-      <a
-        href={whatsappUrl(message, waNumber)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-full bg-teal px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-dark"
-      >
-        <IconChat width={17} height={17} /> {t('WhatsApp us')}
-      </a>
-      <a
-        href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-        className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-2.5 text-sm font-bold text-ink hover:border-teal hover:text-teal"
-      >
-        {SITE.phone}
-      </a>
+      {/* One group, so a narrow row wraps all the buttons together rather than orphaning the last. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <a
+          href={whatsappUrl(message, waNumber)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-teal px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-dark"
+        >
+          <IconChat width={17} height={17} /> {t('WhatsApp us')}
+        </a>
+        {SITE_PHONES.map((phone) => (
+          <a
+            key={phone}
+            href={phoneHref(phone)}
+            className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-2.5 text-sm font-bold text-ink hover:border-teal hover:text-teal"
+          >
+            {phone}
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

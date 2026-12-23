@@ -24,7 +24,7 @@ import {
   itemListJsonLd,
 } from '@/lib/seo/jsonld';
 import { overrideMetadata } from '@/lib/seo/override';
-import { SITE, OG_IMAGE, whatsappUrl } from '@/lib/seo/site';
+import { SITE, SITE_PHONES, phoneHref, OG_IMAGE, whatsappUrl } from '@/lib/seo/site';
 import { getT, getLocale } from '@/lib/i18n/server';
 import { localePath } from '@/lib/i18n/routing';
 import { getWhatsAppNumber } from '@/lib/settings/whatsapp-number';
@@ -539,12 +539,15 @@ export default async function BelleMarePage() {
               >
                 {t('WhatsApp us')}
               </a>
-              <a
-                href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-                className="font-bold text-teal-tint hover:underline"
-              >
-                {SITE.phone}
-              </a>
+              {SITE_PHONES.map((phone) => (
+                <a
+                  key={phone}
+                  href={phoneHref(phone)}
+                  className="font-bold text-teal-tint hover:underline"
+                >
+                  {phone}
+                </a>
+              ))}
             </div>
           </div>
         </section>
