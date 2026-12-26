@@ -133,6 +133,10 @@ const ATTRACTION_TITLE_HOOK: Record<string, Record<Locale, string>> = {
     en: 'Mauritius: Lighthouse & Sunsets',
     fr: 'île Maurice : phare et couchers de soleil',
   },
+  'poste-lafayette': {
+    en: 'Mauritius: Wild Beach & Kitesurf Spot',
+    fr: 'île Maurice : plage sauvage et kitesurf',
+  },
   'mont-choisy-beach': {
     en: 'Mauritius: Swimming & Picnic Guide',
     fr: 'île Maurice : baignade et pique-nique',

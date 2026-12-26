@@ -106,6 +106,20 @@ export const POST_META_OVERRIDES: Record<
       'Entry to Black River Gorges National Park is free. The best trails and viewpoints, both entrances, opening times and what to bring, from a local operator.',
   },
   // "is mauritius safe" — #8, 163 impressions, 0 clicks; "is mauritius safe for tourists" #9.7.
+  // Click-rate pass, 26 Dec 2026 (Search Console 26 Nov–25 Dec): each sat on page 1 at under 1.3%
+  // of clicks. The title now names what searchers type and the answer they come for.
+  // "tamarind falls" 389, "tamarin falls" 169, "sept cascades" / "7 cascades" ~90: 2,391 at #8.4, 1.3%.
+  'tamarind-falls-guide': {
+    metaTitle: 'Tamarind Falls Mauritius (7 Cascades): Hike, Swim & Tips',
+  },
+  // 1,548 impressions at #11.8, 0.7%: the month-by-month promise plus the two things people weigh.
+  'best-time-to-visit-mauritius': {
+    metaTitle: 'Best Time to Visit Mauritius: Weather & Prices by Month',
+  },
+  // 1,237 impressions at #8, 1.3%: the catamaran-or-speedboat choice is what people come to settle.
+  'ile-aux-cerfs-guide': {
+    metaTitle: 'Île aux Cerfs: Catamaran or Speedboat, Costs & Tips',
+  },
   'is-mauritius-safe': {
     metaTitle: 'Is Mauritius Safe for Tourists? An Honest Guide',
     metaDescription:
@@ -163,13 +177,27 @@ export const POST_META_FR: Record<
   // "voyage famille ile maurice" (75 impressions at #43), "ile maurice en famille" (#36), "vacances à
   // l'île maurice en famille" (#30): French families search "en famille", the title said "avec des
   // enfants". The French Christmas school holidays (19 Dec–4 Jan) are when they travel.
-  // "ganga talao" leads, as in English; French searchers type "île Maurice".
+  // "grand bassin" leads, as in English (Search Console, Dec 2026); French searchers type "île Maurice".
   'grand-bassin-guide': {
-    metaTitle: 'Ganga Talao (Grand Bassin), île Maurice : guide de visite',
+    metaTitle: 'Grand Bassin (Ganga Talao), île Maurice : entrée libre',
     metaDescription:
       'Ganga Talao (Grand Bassin), le lac sacré de l’île Maurice : entrée gratuite, tenue, la statue géante de Shiva, Maha Shivaratri 2027 et comment y aller.',
   },
   'mauritius-with-kids': { metaTitle: 'Île Maurice en famille : activités et conseils de voyage' },
+  // Click-rate pass, 26 Dec 2026: French guides on page 1 at under 1.5% of clicks (Search Console
+  // 26 Nov–25 Dec: Île aux Cerfs 1,584 at 0.6%, Le Morne 1,334 at 1.1%, money 1,320 at 0.6%,
+  // Black River Gorges 989 at 1.4%). Each title now says what the French searcher types.
+  'ile-aux-cerfs-guide': {
+    metaTitle: 'Île aux Cerfs, île Maurice : catamaran ou bateau rapide ?',
+  },
+  'hiking-le-morne': { metaTitle: 'Morne Brabant, île Maurice : randonnée, guide et conseils' },
+  'money-in-mauritius': { metaTitle: 'Euro ou roupie à l’île Maurice ? Cartes et pourboires' },
+  'black-river-gorges-guide': {
+    metaTitle: 'Gorges de Rivière Noire, île Maurice : entrée gratuite',
+  },
+  'tamarind-falls-guide': {
+    metaTitle: 'Tamarind Falls (7 Cascades), île Maurice : rando, baignade',
+  },
   'snorkeling-in-mauritius': { metaTitle: 'Snorkeling à l’île Maurice : les meilleurs spots' },
   'sunset-spots-mauritius': {
     metaTitle: 'Coucher de soleil à l’île Maurice : les plus beaux spots',

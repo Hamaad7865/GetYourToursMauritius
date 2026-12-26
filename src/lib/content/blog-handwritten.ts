@@ -756,8 +756,11 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
       datePublished: '2026-03-09',
       dateModified: '2026-12-05',
       title: 'Grand Bassin (Ganga Talao): Visitor Guide',
-      // "ganga talao" (508) out-searches "grand bassin" (270), so it leads.
-      metaTitle: 'Ganga Talao (Grand Bassin), Mauritius: Visitor Guide',
+      // Search Console (26 Nov–25 Dec 2026) sends this page "grand bassin mauritius" 617 times and
+      // "ganga talao mauritius" 200: our searchers type Grand Bassin, so it leads. The title gave no
+      // reason to click (7,095 impressions at #9, 0.3%): "free entry" and the dress code are the two
+      // questions people ask before they go.
+      metaTitle: 'Grand Bassin Mauritius: Ganga Talao, Free Entry & Dress Code',
       metaDescription:
         'Ganga Talao (Grand Bassin), the sacred lake of Mauritius: free entry, dress code, the giant Shiva statue, Maha Shivaratri 2027 and how to get there.',
       excerpt:
