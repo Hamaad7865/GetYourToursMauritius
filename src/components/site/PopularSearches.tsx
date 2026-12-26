@@ -9,13 +9,19 @@ import { localePath } from '@/lib/i18n/routing';
  * same-language, so the French homepage passes its weight to the French pages, not the English ones.
  */
 const LINKS: { label: string; labelFr?: string; href: string }[] = [
-  // SEASONAL until 2026-12-31 — December trip-planning demand peaks Oct–Nov ("ile maurice en
-  // decembre" sat at #26 with rising impressions). Remove both entries below in January.
+  // SEASONAL until 2027-01-31 — the January booking page and the wet-season page (Jan–Mar is the
+  // rainiest stretch). Swap the January entry for February/Easter pages in February.
   {
-    label: 'Mauritius in December',
-    labelFr: 'L’île Maurice en décembre',
-    href: '/blog/mauritius-in-december',
+    label: 'January tours in Mauritius',
+    labelFr: 'Excursions de janvier à l’île Maurice',
+    href: '/january-tours-mauritius',
   },
+  {
+    label: 'Rainy-day tours',
+    labelFr: 'Excursions par temps de pluie',
+    href: '/rainy-day-tours-mauritius',
+  },
+  // SEASONAL — remove after the festive fortnight (5 January 2027, when the homepage banner ends).
   {
     label: 'Christmas & New Year tours',
     labelFr: 'Excursions de Noël et du Nouvel An',

@@ -430,6 +430,7 @@ export default async function ChristmasNewYearToursPage() {
               },
               { label: t('Mauritius in December'), href: '/blog/mauritius-in-december' },
               { label: t('Mauritius in January'), href: '/blog/mauritius-in-january' },
+              { label: t('January tours'), href: '/january-tours-mauritius' },
               { label: t('Last-minute tours'), href: '/last-minute-tours-mauritius' },
               { label: t('Catamaran cruises'), href: '/mauritius-catamaran-cruise' },
               { label: t('Dolphin swims'), href: '/dolphin-swim-mauritius' },

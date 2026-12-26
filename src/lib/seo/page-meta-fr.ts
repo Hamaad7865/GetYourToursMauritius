@@ -106,6 +106,16 @@ export const PAGE_META_FR: Record<string, FrenchMeta> = {
     description:
       'Excursions de Noël et du Nouvel An à l’île Maurice en direct : catamaran, dauphins, coucher de soleil et bateaux privés pour la quinzaine des fêtes.',
   },
+  '/january-tours-mauritius': {
+    title: 'Excursions à l’île Maurice en janvier 2027',
+    description:
+      'Que réserver à l’île Maurice en janvier 2027 : catamaran le matin, dauphins, hydravion et visites en voiture les jours d’averses. Nouvelle date offerte.',
+  },
+  '/rainy-day-tours-mauritius': {
+    title: 'Que faire à l’île Maurice quand il pleut : excursions',
+    description:
+      'Il pleut à l’île Maurice ? Visite privée de Port-Louis, route du thé, cascades ou sous-marin, avec prise en charge à l’hôtel. Réservation en direct.',
+  },
   '/last-minute-tours-mauritius': {
     title: 'Excursions de dernière minute à l’île Maurice',
     description:

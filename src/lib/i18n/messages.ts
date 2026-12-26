@@ -2489,6 +2489,41 @@ export const fr: Record<string, string> = {
   'Christmas & New Year tours FAQ': 'FAQ excursions de Noël et du Nouvel An',
   'Book your festive days direct': 'Réservez vos journées de fête en direct',
 
+  // app/(site)/january-tours-mauritius/page.tsx (seasonal, January 2027)
+  'January tours': 'Excursions de janvier',
+  'Mauritius tours in January': 'Excursions à l’île Maurice en janvier',
+  'The warmest sea of the year and quiet beaches after New Year: morning boat trips, dolphins and the seaplane, with a tour by car for the showery days.':
+    'La mer la plus chaude de l’année et des plages calmes après le Nouvel An : sorties en bateau le matin, dauphins et hydravion, avec une visite en voiture pour les jours d’averses.',
+  'A summer month for the water': 'Un mois d’été pour la mer',
+  'Best January mornings on the water': 'Les plus belles matinées de janvier sur l’eau',
+  'January 2027 dates to know': 'Les dates à connaître en janvier 2027',
+  'How to plan a January week': 'Comment organiser une semaine en janvier',
+  'Plan B for a showery day': 'Plan B pour un jour d’averses',
+  'Private tours by car with a driver: waterfalls, tea and the capital, whatever the sky does.':
+    'Visites privées en voiture avec chauffeur : cascades, thé et capitale, quel que soit le ciel.',
+  'Plan the rest of your January trip': 'Organisez le reste de votre séjour en janvier',
+  'Cyclone season guide': 'Guide de la saison cyclonique',
+  'Mauritius in February': 'L’île Maurice en février',
+  'January tours FAQ': 'FAQ excursions de janvier',
+  'Book your January days direct': 'Réservez vos journées de janvier en direct',
+
+  // app/(site)/rainy-day-tours-mauritius/page.tsx
+  'Rainy-day tours': 'Excursions par temps de pluie',
+  'Rainy day tours in Mauritius': 'Excursions par temps de pluie à l’île Maurice',
+  'Showers in the forecast? Spend the day in Port Louis, on the tea route or under the sea, with a driver who picks you up at your hotel.':
+    'Des averses annoncées ? Passez la journée à Port-Louis, sur la route du thé ou sous la mer, avec un chauffeur qui vient vous chercher à l’hôtel.',
+  'A grey day is still a good day': 'Un jour gris reste une belle journée',
+  'Tours by car for a rainy day': 'Visites en voiture pour un jour de pluie',
+  'Where to go when it rains': 'Où aller quand il pleut',
+  'Under the sea, rain or shine': 'Sous la mer, même sous la pluie',
+  'A few metres down the rain hardly matters: what counts is the wind and the swell, and the crew decides on the morning.':
+    'À quelques mètres de fond, la pluie ne compte presque pas : ce qui compte, c’est le vent et la houle, et l’équipage décide le matin même.',
+  'If the weather cancels your trip': 'Si la météo annule votre sortie',
+  'More for a wet-season trip': 'Pour un séjour en saison humide',
+  'Things to do when it rains': 'Que faire quand il pleut',
+  'Rainy-day tours FAQ': 'FAQ excursions par temps de pluie',
+  'Book a rainy-day tour direct': 'Réservez une excursion de jour de pluie en direct',
+
   // app/(site)/last-minute-tours-mauritius/page.tsx, the homepage banner and the mobile bar
   'Last-minute tours': 'Sorties de dernière minute',
   'Last-minute tours in Mauritius': 'Excursions de dernière minute à l’île Maurice',

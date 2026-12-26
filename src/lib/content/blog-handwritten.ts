@@ -481,7 +481,7 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
         {
           heading: 'What to book in January, with prices',
           paragraphs: [
-            'Calm mornings and a warm sea make January a month for the water, with a plan for the showery days. Prices are from our live booking pages in October 2026:',
+            'Calm mornings and a warm sea make January a month for the water, with a plan for the showery days. Compare them all with live dates on our [January tours](/january-tours-mauritius) page. Prices are from our live booking pages in October 2026:',
             '**Île aux Cerfs by catamaran:** about 7 hours with the waterfall, snorkelling and a barbecue lunch on board, [from €55 per person](/activities/catamaran-cruise-ile-aux-cerfs).',
             '**Swimming with dolphins:** an early-morning trip into Tamarin Bay on the sheltered west coast, [from €45 per person](/activities/swimming-with-dolphins).',
             '**Under the sea:** the [Blue Safari submarine and subscooter](/activities/blue-safari-submarine-subscooter) from €125, or the [underwater sea walk](/activities/underwater-sea-walk-excursion) from €40. Rain on the surface makes little difference a few metres down: what counts is the wind and the swell, and the operator decides on the morning.',
@@ -716,7 +716,7 @@ export const HANDWRITTEN_POSTS: (PostContent & { datePublished: string; dateModi
         {
           heading: 'Plan a rainy day with a driver',
           paragraphs: [
-            'A private driver is the simplest rainy-day plan. You keep the car all day, change the order of stops when a shower arrives, and finish on the coast if the sun comes out. Our sightseeing tours start from your hotel.',
+            'A private driver is the simplest rainy-day plan. You keep the car all day, change the order of stops when a shower arrives, and finish on the coast if the sun comes out. Our sightseeing tours start from your hotel, and you can compare them with live dates and prices on our [rainy-day tours](/rainy-day-tours-mauritius) page.',
             'Send us your hotel and the day on WhatsApp, and we’ll suggest a route that fits the forecast. Travelling in the wet season? Read [Mauritius in January](/blog/mauritius-in-january) and our [cyclone season guide](/blog/mauritius-cyclone-season).',
           ],
         },
@@ -1266,7 +1266,7 @@ export const HANDWRITTEN_POSTS_FR: Record<string, PostTranslation> = {
       {
         heading: 'Que réserver en janvier, avec les prix',
         paragraphs: [
-          'Des matinées calmes et une mer chaude font de janvier un mois pour l’eau, avec un plan pour les jours d’averses. Les prix sont ceux de nos pages de réservation en octobre 2026 :',
+          'Des matinées calmes et une mer chaude font de janvier un mois pour l’eau, avec un plan pour les jours d’averses. Comparez-les toutes avec leurs dates en direct sur notre page [excursions de janvier](/fr/january-tours-mauritius). Les prix sont ceux de nos pages de réservation en octobre 2026 :',
           '**L’île aux Cerfs en catamaran :** environ 7 heures avec la cascade, le snorkeling et un déjeuner barbecue à bord, [à partir de 55 € par personne](/fr/activities/catamaran-cruise-ile-aux-cerfs).',
           '**Nager avec les dauphins :** une sortie tôt le matin dans la baie de Tamarin, sur la côte ouest abritée, [à partir de 45 € par personne](/fr/activities/swimming-with-dolphins).',
           '**Sous la mer :** le [sous-marin et le subscooter Blue Safari](/fr/activities/blue-safari-submarine-subscooter) à partir de 125 €, ou la [marche sous-marine](/fr/activities/underwater-sea-walk-excursion) à partir de 40 €. La pluie en surface change peu de chose à quelques mètres de profondeur : ce qui compte, c’est le vent et la houle, et l’opérateur décide le matin même.',
@@ -1476,7 +1476,7 @@ export const HANDWRITTEN_POSTS_FR: Record<string, PostTranslation> = {
       {
         heading: 'Un jour de pluie avec chauffeur',
         paragraphs: [
-          'Un chauffeur privé est le plan le plus simple pour un jour de pluie. Vous gardez la voiture toute la journée, changez l’ordre des étapes quand une averse arrive, et terminez sur la côte si le soleil revient. Nos visites en voiture partent de votre hôtel.',
+          'Un chauffeur privé est le plan le plus simple pour un jour de pluie. Vous gardez la voiture toute la journée, changez l’ordre des étapes quand une averse arrive, et terminez sur la côte si le soleil revient. Nos visites en voiture partent de votre hôtel, et vous pouvez les comparer avec leurs dates et prix en direct sur notre page [excursions par temps de pluie](/fr/rainy-day-tours-mauritius).',
           'Envoyez-nous votre hôtel et la date sur WhatsApp, et nous vous proposerons un itinéraire adapté aux prévisions. Vous voyagez pendant la saison humide ? Lisez [l’île Maurice en janvier](/fr/blog/mauritius-in-january) et notre [guide de la saison cyclonique](/fr/blog/mauritius-cyclone-season).',
         ],
       },

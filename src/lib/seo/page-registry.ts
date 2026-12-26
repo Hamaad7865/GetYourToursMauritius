@@ -112,6 +112,20 @@ export const SEO_PAGES: SeoPage[] = [
       'Last-minute tours in Mauritius with seats free tomorrow: catamaran cruises, dolphin swims and island tours. Book online, hotel pickup included.',
   },
   {
+    path: '/january-tours-mauritius',
+    label: 'January tours (seasonal)',
+    defaultTitle: 'Mauritius Tours in January 2027 | Belle Mare Tours',
+    defaultDescription:
+      'What to book in Mauritius in January 2027: morning catamarans, dolphins, the seaplane and showery-day tours by car. Free new date if weather cancels.',
+  },
+  {
+    path: '/rainy-day-tours-mauritius',
+    label: 'Rainy-day tours',
+    defaultTitle: 'Rainy Day Tours in Mauritius: What to Book | Belle Mare Tours',
+    defaultDescription:
+      'Rain in Mauritius? Book a private tour by car to Port Louis, the tea route or the waterfalls, or go under the sea. Hotel pickup island-wide, booked direct.',
+  },
+  {
     path: '/attractions',
     label: 'Attractions (things to do)',
     defaultTitle: 'Things to Do in Mauritius: Top Attractions & Places to Visit',
