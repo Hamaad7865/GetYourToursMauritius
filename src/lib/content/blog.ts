@@ -46,9 +46,54 @@ export interface Post extends PostContent {
 export type PostTranslation = Partial<Pick<PostContent, 'title' | 'excerpt' | 'sections' | 'faq'>>;
 
 /** A post in the visitor's language, falling back to English per field. */
+/**
+ * Facts the generated copy gets wrong about OUR tours, fixed sentence by sentence (the _blog.gen files
+ * are regenerated, so they are never hand-edited). Each `from` must still be in the post: a test fails
+ * when a regeneration drops it, so the fix is re-checked rather than silently lost.
+ */
+export const POST_CORRECTIONS: Record<
+  string,
+  Partial<Record<Locale, { from: string; to: string }[]>>
+> = {
+  // The owner, 26 Dec 2026: snorkelling gear is NOT included on our shared Île aux Cerfs catamaran.
+  'catamaran-cruises-mauritius': {
+    en: [
+      {
+        from: 'Snorkelling masks and fins are normally provided,',
+        to: 'Some boats lend snorkelling masks and fins, but ours on the shared Île aux Cerfs cruise does not, so bring your own;',
+      },
+    ],
+    fr: [
+      {
+        from: 'Masques et palmes sont normalement fournis,',
+        to: 'Certains bateaux prêtent masques et palmes, mais pas le nôtre sur la croisière partagée à l’île aux Cerfs : apportez les vôtres ;',
+      },
+    ],
+  },
+};
+
+function corrected<T extends { sections?: { paragraphs: string[] }[] }>(
+  content: T | undefined,
+  fixes: { from: string; to: string }[] | undefined,
+): T | undefined {
+  if (!content?.sections || !fixes?.length) return content;
+  return {
+    ...content,
+    sections: content.sections.map((sec) => ({
+      ...sec,
+      paragraphs: sec.paragraphs.map((para) =>
+        fixes.reduce((text, f) => text.replace(f.from, f.to), para),
+      ),
+    })),
+  };
+}
+
 export function localisedPost(post: Post, locale: Locale): Post {
   // Hand-written first: a hand-written post can take over a generated slug, and its own French wins.
-  return localiseContent(post, HANDWRITTEN_POSTS_FR[post.slug] ?? POSTS_FR[post.slug], locale);
+  const fr =
+    HANDWRITTEN_POSTS_FR[post.slug] ??
+    corrected(POSTS_FR[post.slug], POST_CORRECTIONS[post.slug]?.fr);
+  return localiseContent(post, fr, locale);
 }
 
 export function blogPath(slug: string): string {
@@ -309,7 +354,7 @@ export const RELATED_POSTS: Record<string, string[]> = {
 const handwrittenSlugs = new Set(HANDWRITTEN_POSTS.map((p) => p.slug));
 
 const generatedPosts: Post[] = POSTS_RAW.map((p, i) => ({
-  ...p,
+  ...corrected(p, POST_CORRECTIONS[p.slug]?.en)!,
   ...POST_META_OVERRIDES[p.slug],
   // Seed posts carry no photo of their own, which left the index a wall of text-only cards and every
   // social share falling back to the site-wide OG image. BLOG_HERO (generated alongside the files in

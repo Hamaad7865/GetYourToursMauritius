@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { HANDWRITTEN_POSTS, HANDWRITTEN_POSTS_FR } from '@/lib/content/blog-handwritten';
-import { formatPostDate, getPost, localisedPost, posts, RELATED_POSTS } from '@/lib/content/blog';
+import {
+  formatPostDate,
+  getPost,
+  localisedPost,
+  POST_CORRECTIONS,
+  posts,
+  RELATED_POSTS,
+} from '@/lib/content/blog';
+import { POSTS_RAW } from '@/lib/content/_blog.gen';
+import { POSTS_FR } from '@/lib/content/_blog.fr.gen';
 import { MONTH_GUIDES, MONTH_NAV } from '@/lib/content/month-guides';
 
 describe('hand-written blog posts', () => {
@@ -75,6 +84,24 @@ describe('hand-written blog posts', () => {
     const glance = getPost('mauritius-in-december')!.sections[0]!.paragraphs.join(' ');
     for (const value of ['29 to 31 °C', '27 to 28 °C', '05:30', '18:50']) {
       expect(glance).toContain(value);
+    }
+  });
+
+  it('apply every fact correction, and fail when a regeneration drops the sentence', () => {
+    for (const [slug, byLocale] of Object.entries(POST_CORRECTIONS)) {
+      const rawEn = JSON.stringify(POSTS_RAW.find((p) => p.slug === slug)!.sections);
+      const rawFr = JSON.stringify(POSTS_FR[slug]!.sections);
+      const en = JSON.stringify(getPost(slug)!.sections);
+      const fr = JSON.stringify(localisedPost(getPost(slug)!, 'fr').sections);
+      for (const f of byLocale.en ?? []) {
+        expect(rawEn, slug).toContain(f.from);
+        expect(en).toContain(f.to);
+        expect(en).not.toContain(f.from);
+      }
+      for (const f of byLocale.fr ?? []) {
+        expect(rawFr, slug).toContain(f.from);
+        expect(fr).toContain(f.to);
+      }
     }
   });
 });
