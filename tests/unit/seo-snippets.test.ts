@@ -67,6 +67,27 @@ describe('attraction meta', () => {
     expect(`${title}${BRAND_SUFFIX}`.length).toBeLessThanOrEqual(60);
   });
 
+  it('gives the page-1, low-click attractions a hook that still leads with the place', () => {
+    for (const id of [
+      'palmar-beach',
+      'anse-la-raie',
+      'crystal-rock',
+      'roches-noires',
+      'albion-beach',
+      'mont-choisy-beach',
+    ]) {
+      for (const locale of ['en', 'fr'] as const) {
+        const title = attractionMetaTitle(place({ id, name: 'Palmar Beach' }), locale);
+        expect(title.startsWith('Palmar Beach, ')).toBe(true);
+        expect(title).not.toMatch(/Visitor Guide|guide de visite/);
+        expect(title.length).toBeLessThanOrEqual(60);
+      }
+    }
+    expect(attractionMetaTitle(place({ id: 'palmar-beach', name: 'Palmar Beach' }))).toBe(
+      'Palmar Beach, Belle Mare: Calm Lagoon & Tips',
+    );
+  });
+
   it('serves French pages a French title', () => {
     expect(attractionMetaTitle(place({ name: 'Anse La Raie' }), 'fr')).toBe(
       'Anse La Raie, île Maurice : guide de visite',

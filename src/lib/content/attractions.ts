@@ -108,7 +108,40 @@ export function formatVisitDuration(min: number, locale: Locale = 'en'): string 
   return `${Math.floor(hours)}–${Math.ceil(hours)} hours`;
 }
 
+/**
+ * Titles that give a searcher a reason to click, for the attractions that already rank on page 1 for
+ * their own name but got under 1% of clicks behind the generic "Visitor Guide" (Search Console,
+ * Oct–Dec 2026: Palmar Beach #3.8 at 0.6%, Anse la Raie #5.8 at 0.3%, Crystal Rock #7.8 at 0.2%…).
+ * Each hook repeats only what the page's own blurb says. The place still leads, so when Google cuts
+ * at ~60 characters it cuts the brand, never the place.
+ */
+const ATTRACTION_TITLE_HOOK: Record<string, Record<Locale, string>> = {
+  'palmar-beach': {
+    en: 'Belle Mare: Calm Lagoon & Tips',
+    fr: 'Belle Mare : lagon calme et conseils',
+  },
+  'anse-la-raie': {
+    en: 'Mauritius: Kitesurf & Swim Guide',
+    fr: 'île Maurice : kitesurf et baignade',
+  },
+  'crystal-rock': { en: 'Mauritius: How to See It by Boat', fr: 'île Maurice : y aller en bateau' },
+  'roches-noires': {
+    en: 'Mauritius: Beach & Lava Caves',
+    fr: 'île Maurice : plage et grottes de lave',
+  },
+  'albion-beach': {
+    en: 'Mauritius: Lighthouse & Sunsets',
+    fr: 'île Maurice : phare et couchers de soleil',
+  },
+  'mont-choisy-beach': {
+    en: 'Mauritius: Swimming & Picnic Guide',
+    fr: 'île Maurice : baignade et pique-nique',
+  },
+};
+
 export function attractionMetaTitle(p: PlannerPlace, locale: Locale = 'en'): string {
+  const hook = ATTRACTION_TITLE_HOOK[p.id]?.[locale];
+  if (hook) return `${p.name}, ${hook}`;
   // Place name first, and short. Searchers type the place itself ("anse la raie", "crystal rock
   // mauritius"), and the root template appends " | Belle Mare Tours" — so when Google cuts at ~60
   // characters it should cut the brand, never the place. The region that used to sit in the middle
