@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { overrideMetadata } from '@/lib/seo/override';
 import { InfoPage, EnquireRow } from '@/components/site/InfoPage';
 import { Breadcrumb } from '@/components/catalogue/Breadcrumb';
@@ -13,7 +14,11 @@ import {
   RelatedLinks,
   BookDirectCta,
 } from '@/components/seo/LandingSections';
-import { CatamaranComparison, catamaranPriceFacts } from '@/components/seo/CatamaranComparison';
+import {
+  CatamaranComparison,
+  catamaranPriceFacts,
+  catamaranSnippet,
+} from '@/components/seo/CatamaranComparison';
 import { Price } from '@/components/site/Price';
 import { breadcrumbListJsonLd, faqPageJsonLd, itemListJsonLd } from '@/lib/seo/jsonld';
 import { featuredActivities } from '@/lib/seo/landing';
@@ -56,7 +61,7 @@ const DEFAULT_METADATA: Metadata = {
 const FAQS_EN = [
   {
     q: 'What’s included on a catamaran cruise?',
-    a: 'A typical full-day cruise includes hotel pickup, snorkelling stops with gear, a freshly grilled barbecue lunch on board, soft drinks and usually local beer and rum, plus time at a beach or island such as Île aux Cerfs. Each tour page lists the exact inclusions.',
+    a: 'A typical full-day cruise includes hotel pickup, snorkelling stops, a freshly grilled barbecue lunch on board, soft drinks and usually local beer and rum, plus time at a beach or island such as Île aux Cerfs. Snorkelling gear is not supplied, so bring your own mask and snorkel. Each tour page lists the exact inclusions.',
   },
   {
     q: 'How long does a catamaran cruise last?',
@@ -76,7 +81,7 @@ const FAQS_EN = [
   },
   {
     q: 'Is a catamaran cruise good for families and non-swimmers?',
-    a: 'Very. Catamarans are stable and spacious, the lagoon is calm, and buoyancy aids are provided for snorkelling. Non-swimmers can relax on deck or wade from the sandbars. Tell us if you’re bringing young children and we’ll advise the best trip.',
+    a: 'Very. Catamarans are stable and spacious and the lagoon is calm. Non-swimmers can relax on deck or wade from the sandbars. Tell us if you’re bringing young children and we’ll advise the best trip.',
   },
   {
     q: 'Will I get seasick on a catamaran?',
@@ -84,7 +89,7 @@ const FAQS_EN = [
   },
   {
     q: 'What should I bring on a catamaran cruise?',
-    a: 'Swimwear, a towel, reef-safe sun cream, a hat, sunglasses and a light layer for the sail home. Snorkelling gear is provided on the full-day cruises. A waterproof pouch for your phone is worth having.',
+    a: 'Swimwear, a towel, reef-safe sun cream, a hat, sunglasses and a light layer for the sail home. Bring your own mask and snorkel: our cruises don’t supply snorkelling gear. A waterproof pouch for your phone is worth having.',
   },
   {
     q: 'When is the best time for a catamaran day?',
@@ -96,7 +101,7 @@ const FAQS_EN = [
 const FAQS_FR = [
   {
     q: 'Que comprend une croisière en catamaran ?',
-    a: 'Une croisière type d’une journée complète comprend la prise en charge à l’hôtel, des arrêts snorkeling avec équipement, un déjeuner barbecue fraîchement grillé à bord, des boissons fraîches et généralement de la bière et du rhum locaux, ainsi qu’un moment sur une plage ou une île comme l’Île aux Cerfs. Chaque page d’excursion détaille les prestations exactes incluses.',
+    a: 'Une croisière type d’une journée complète comprend la prise en charge à l’hôtel, des arrêts snorkeling, un déjeuner barbecue fraîchement grillé à bord, des boissons fraîches et généralement de la bière et du rhum locaux, ainsi qu’un moment sur une plage ou une île comme l’Île aux Cerfs. Le matériel de snorkeling n’est pas fourni : apportez votre masque et votre tuba. Chaque page d’excursion détaille les prestations exactes incluses.',
   },
   {
     q: 'Combien de temps dure une croisière en catamaran ?',
@@ -116,7 +121,7 @@ const FAQS_FR = [
   },
   {
     q: 'Une croisière en catamaran convient-elle aux familles et aux non-nageurs ?',
-    a: 'Tout à fait. Les catamarans sont stables et spacieux, le lagon est calme, et des aides à la flottaison sont fournies pour le snorkeling. Les non-nageurs peuvent se détendre sur le pont ou patauger depuis les bancs de sable. Précisez-nous si vous voyagez avec de jeunes enfants et nous vous conseillerons la meilleure excursion.',
+    a: 'Tout à fait. Les catamarans sont stables et spacieux, et le lagon est calme. Les non-nageurs peuvent se détendre sur le pont ou patauger depuis les bancs de sable. Précisez-nous si vous voyagez avec de jeunes enfants et nous vous conseillerons la meilleure excursion.',
   },
   {
     q: 'Vais-je avoir le mal de mer en catamaran ?',
@@ -124,7 +129,7 @@ const FAQS_FR = [
   },
   {
     q: 'Que faut-il apporter pour une croisière en catamaran ?',
-    a: 'Maillot de bain, serviette, crème solaire respectueuse des coraux, chapeau, lunettes de soleil et une couche légère pour le retour. Le matériel de snorkeling est fourni sur les croisières d’une journée. Une pochette étanche pour votre téléphone est bien utile.',
+    a: 'Maillot de bain, serviette, crème solaire respectueuse des coraux, chapeau, lunettes de soleil et une couche légère pour le retour. Apportez votre masque et votre tuba : nos croisières ne fournissent pas de matériel de snorkeling. Une pochette étanche pour votre téléphone est bien utile.',
   },
   {
     q: 'Quel est le meilleur moment pour une journée en catamaran ?',
@@ -137,14 +142,14 @@ const FAQS_FR = [
  * in "Private Cruises" alongside speedboats and dolphin trips, so only that category's catamarans
  * (matched on the slug, which doesn't change with the language) belong on this page.
  */
-async function loadCatamarans() {
+const loadCatamarans = cache(async () => {
   const [shared, privateCruises] = await Promise.all([
     featuredActivities({ category: 'Catamaran cruises', q: 'catamaran', limit: 12 }),
     featuredActivities({ category: 'Private Cruises', limit: 24 }),
   ]);
   const seen = new Set(shared.map((a) => a.id));
   return [...shared, ...privateCruises.filter((a) => /catamaran/i.test(a.slug) && !seen.has(a.id))];
-}
+});
 
 /** A quote under "What guests say about our catamaran cruises" must be about one — not the speedboat. */
 function isAboutCatamarans(text: string): boolean {
@@ -406,15 +411,17 @@ export default async function MauritiusCatamaranCruisePage() {
               — vous rejoignez d’autres voyageurs à bord d’un catamaran plus grand. Pour une
               occasion spéciale, une réunion de famille ou un mariage, un charter privé vous offre
               le bateau entier, votre propre itinéraire et votre propre rythme. Les deux formules
-              incluent l’équipage, le déjeuner et le matériel de snorkeling ; indiquez-nous votre
-              date et le nombre de participants, et nous vous communiquerons un prix fixe.
+              incluent l’équipage et le déjeuner (apportez votre masque et votre tuba) ;
+              indiquez-nous votre date et le nombre de participants, et nous vous communiquerons un
+              prix fixe.
             </p>
           ) : (
             <p>
               Shared cruises are sociable and the best value — you join other guests on a larger
               catamaran. For a special occasion, a family group or a wedding, a private charter
-              gives you the whole boat, your own route and your own pace. Both come with crew, lunch
-              and snorkelling gear; tell us your date and numbers and we’ll quote a fixed price.
+              gives you the whole boat, your own route and your own pace. Both come with crew and
+              lunch (bring your own mask and snorkel); tell us your date and numbers and we’ll quote
+              a fixed price.
             </p>
           )}
           <RelatedLinks
@@ -488,5 +495,17 @@ export default async function MauritiusCatamaranCruisePage() {
 
 /** Built-in metadata merged with the /admin/seo override for this path (see src/lib/seo/override.ts). */
 export async function generateMetadata(): Promise<Metadata> {
-  return overrideMetadata('/mauritius-catamaran-cruise', DEFAULT_METADATA);
+  const snippet = catamaranSnippet(catamaranPriceFacts(await loadCatamarans()));
+  if (!snippet) return overrideMetadata(PATH, DEFAULT_METADATA);
+  const { title, description } = snippet.en;
+  return overrideMetadata(
+    PATH,
+    {
+      ...DEFAULT_METADATA,
+      title: { absolute: title },
+      description,
+      openGraph: { ...DEFAULT_METADATA.openGraph, title, description },
+    },
+    snippet.fr,
+  );
 }

@@ -151,3 +151,36 @@ export function catamaranPriceFacts(activities: TourSummary[]): CatamaranPriceFa
         : null,
   };
 }
+
+/** €55 stays €55; €55.5 shows as €55.50, never rounded down to a rate the checkout won't honour. */
+function eurLabel(eur: number): string {
+  return Number.isInteger(eur) ? String(eur) : eur.toFixed(2);
+}
+
+/**
+ * The live from-price goes in the snippet: on "catamaran mauritius" every result above us is a
+ * reseller (Expedia, Klook, hotel activity desks), and a real price is the one thing a searcher can
+ * compare at a glance. Built from the same catalogue rows as the page's price list, so the title can
+ * never advertise a rate the page doesn't show. No catalogue (DB down) → the fixed title.
+ */
+export function catamaranSnippet(facts: CatamaranPriceFacts): {
+  en: { title: string; description: string };
+  fr: { title: string; description: string };
+} | null {
+  const sharedEur = [facts.sharedFullDay?.eur, facts.sharedShort?.eur].filter(
+    (e): e is number => e != null,
+  );
+  if (sharedEur.length === 0) return null;
+  const from = eurLabel(Math.min(...sharedEur));
+  const priv = facts.privateBoat ? eurLabel(facts.privateBoat.eur) : null;
+  return {
+    en: {
+      title: `Catamaran Mauritius from €${from}: Cruises & Day Trips`,
+      description: `Catamaran cruises in Mauritius, booked direct: snorkelling, BBQ lunch on board, Île aux Cerfs or the northern islets. Shared from €${from}${priv ? `, private boats from €${priv}` : ''}.`,
+    },
+    fr: {
+      title: `Catamaran à l’île Maurice dès ${from} € : croisières et sorties`,
+      description: `Croisières en catamaran à l’île Maurice en direct : snorkeling, barbecue à bord, Île aux Cerfs ou îlots du nord. Partagées dès ${from} €${priv ? `, bateau privé dès ${priv} €` : ''}.`,
+    },
+  };
+}
