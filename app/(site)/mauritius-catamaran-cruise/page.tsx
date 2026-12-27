@@ -61,7 +61,7 @@ const DEFAULT_METADATA: Metadata = {
 const FAQS_EN = [
   {
     q: 'What’s included on a catamaran cruise?',
-    a: 'A typical full-day cruise includes hotel pickup, snorkelling stops, a freshly grilled barbecue lunch on board, soft drinks and usually local beer and rum, plus time at a beach or island such as Île aux Cerfs. Snorkelling gear is not supplied, so bring your own mask and snorkel. Each tour page lists the exact inclusions.',
+    a: 'A typical full-day cruise includes hotel pickup, snorkelling stops, a freshly grilled barbecue lunch on board, soft drinks and usually local beer and rum, plus time at a beach or island such as Île aux Cerfs. Private charters include snorkelling gear; on shared cruises it is not supplied, so bring your own mask and snorkel. Each tour page lists the exact inclusions.',
   },
   {
     q: 'How long does a catamaran cruise last?',
@@ -89,7 +89,7 @@ const FAQS_EN = [
   },
   {
     q: 'What should I bring on a catamaran cruise?',
-    a: 'Swimwear, a towel, reef-safe sun cream, a hat, sunglasses and a light layer for the sail home. Bring your own mask and snorkel: our cruises don’t supply snorkelling gear. A waterproof pouch for your phone is worth having.',
+    a: 'Swimwear, a towel, reef-safe sun cream, a hat, sunglasses and a light layer for the sail home. On a shared cruise, bring your own mask and snorkel (private charters include the gear). A waterproof pouch for your phone is worth having.',
   },
   {
     q: 'When is the best time for a catamaran day?',
@@ -101,7 +101,7 @@ const FAQS_EN = [
 const FAQS_FR = [
   {
     q: 'Que comprend une croisière en catamaran ?',
-    a: 'Une croisière type d’une journée complète comprend la prise en charge à l’hôtel, des arrêts snorkeling, un déjeuner barbecue fraîchement grillé à bord, des boissons fraîches et généralement de la bière et du rhum locaux, ainsi qu’un moment sur une plage ou une île comme l’Île aux Cerfs. Le matériel de snorkeling n’est pas fourni : apportez votre masque et votre tuba. Chaque page d’excursion détaille les prestations exactes incluses.',
+    a: 'Une croisière type d’une journée complète comprend la prise en charge à l’hôtel, des arrêts snorkeling, un déjeuner barbecue fraîchement grillé à bord, des boissons fraîches et généralement de la bière et du rhum locaux, ainsi qu’un moment sur une plage ou une île comme l’Île aux Cerfs. Le matériel de snorkeling est fourni sur les charters privés ; sur les croisières partagées, il ne l’est pas : apportez votre masque et votre tuba. Chaque page d’excursion détaille les prestations exactes incluses.',
   },
   {
     q: 'Combien de temps dure une croisière en catamaran ?',
@@ -129,7 +129,7 @@ const FAQS_FR = [
   },
   {
     q: 'Que faut-il apporter pour une croisière en catamaran ?',
-    a: 'Maillot de bain, serviette, crème solaire respectueuse des coraux, chapeau, lunettes de soleil et une couche légère pour le retour. Apportez votre masque et votre tuba : nos croisières ne fournissent pas de matériel de snorkeling. Une pochette étanche pour votre téléphone est bien utile.',
+    a: 'Maillot de bain, serviette, crème solaire respectueuse des coraux, chapeau, lunettes de soleil et une couche légère pour le retour. Sur une croisière partagée, apportez votre masque et votre tuba (le matériel est fourni sur les charters privés). Une pochette étanche pour votre téléphone est bien utile.',
   },
   {
     q: 'Quel est le meilleur moment pour une journée en catamaran ?',
@@ -411,7 +411,8 @@ export default async function MauritiusCatamaranCruisePage() {
               — vous rejoignez d’autres voyageurs à bord d’un catamaran plus grand. Pour une
               occasion spéciale, une réunion de famille ou un mariage, un charter privé vous offre
               le bateau entier, votre propre itinéraire et votre propre rythme. Les deux formules
-              incluent l’équipage et le déjeuner (apportez votre masque et votre tuba) ;
+              incluent l’équipage et le déjeuner, et le charter privé fournit aussi le matériel de
+              snorkeling (sur une croisière partagée, apportez votre masque et votre tuba) ;
               indiquez-nous votre date et le nombre de participants, et nous vous communiquerons un
               prix fixe.
             </p>
@@ -420,8 +421,8 @@ export default async function MauritiusCatamaranCruisePage() {
               Shared cruises are sociable and the best value — you join other guests on a larger
               catamaran. For a special occasion, a family group or a wedding, a private charter
               gives you the whole boat, your own route and your own pace. Both come with crew and
-              lunch (bring your own mask and snorkel); tell us your date and numbers and we’ll quote
-              a fixed price.
+              lunch, and a private charter adds snorkelling gear (on a shared cruise, bring your own
+              mask and snorkel); tell us your date and numbers and we’ll quote a fixed price.
             </p>
           )}
           <RelatedLinks
