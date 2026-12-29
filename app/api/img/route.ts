@@ -1,5 +1,6 @@
 import { apiHandler } from '@/lib/http/handler';
 import { isOwnPublicPhoto } from '@/lib/images/resize';
+import { PROXY_HARDENING_HEADERS, safeImageContentType } from '@/lib/images/proxy-safety';
 
 export const runtime = 'edge';
 
@@ -40,11 +41,7 @@ export const GET = apiHandler(async (req) => {
   } catch {
     return new Response('Invalid url', { status: 400 });
   }
-  const allowed =
-    target.protocol === 'https:' &&
-    (ALLOWED_HOSTS.has(target.hostname) ||
-      isOwnPublicPhoto(target.toString(), process.env.NEXT_PUBLIC_SUPABASE_URL));
-  if (!allowed) return new Response('Host not allowed', { status: 400 });
+  if (!isAllowed(target)) return new Response('Host not allowed', { status: 400 });
 
   let res: Response | null = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -53,11 +50,26 @@ export const GET = apiHandler(async (req) => {
     await sleep(300 * (attempt + 1));
   }
   if (!res || !res.ok || !res.body) return new Response('Image unavailable', { status: 404 });
+  // A redirect must not carry us off the allowlist: re-check where the bytes actually came from.
+  if (res.redirected && res.url) {
+    let landed: URL | null = null;
+    try {
+      landed = new URL(res.url);
+    } catch {
+      landed = null;
+    }
+    if (!landed || !isAllowed(landed)) return new Response('Image unavailable', { status: 404 });
+  }
+  // Only plain raster images are relayed: an SVG or HTML served from our own origin would run script
+  // here (see src/lib/images/proxy-safety.ts).
+  const contentType = safeImageContentType(res.headers.get('content-type'), target.pathname);
+  if (!contentType) return new Response('Image unavailable', { status: 404 });
 
   return new Response(res.body, {
     status: 200,
     headers: {
-      'Content-Type': res.headers.get('content-type') ?? 'image/jpeg',
+      'Content-Type': contentType,
+      ...Object.fromEntries(PROXY_HARDENING_HEADERS),
       // Immutable: the underlying Wikimedia thumbnail at this URL never changes, and an uploaded
       // photo's path carries its upload timestamp, so a replaced photo is a new URL. Cache hard at
       // the edge (s-maxage) + browser (max-age) so users effectively never wait on the origin.
@@ -65,3 +77,11 @@ export const GET = apiHandler(async (req) => {
     },
   });
 });
+
+function isAllowed(target: URL): boolean {
+  return (
+    target.protocol === 'https:' &&
+    (ALLOWED_HOSTS.has(target.hostname) ||
+      isOwnPublicPhoto(target.toString(), process.env.NEXT_PUBLIC_SUPABASE_URL))
+  );
+}
