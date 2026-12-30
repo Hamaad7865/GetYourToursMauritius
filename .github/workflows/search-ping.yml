@@ -1,0 +1,72 @@
+# Tells search engines about new pages so nobody pastes URLs into a webmaster tool by hand.
+# See scripts/release/search-ping.mjs for what it does and what it can't (Google's "Request indexing"
+# button has no API for ordinary pages).
+#
+# A SEPARATE workflow on purpose: it runs after a Release has finished, so a search-engine outage
+# can never fail or delay a deploy. The weekly run catches pages created in /admin (tours, blog
+# posts), which go live without a Release.
+name: Search ping
+
+on:
+  workflow_run:
+    workflows: ['Release']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '30 4 * * 1' # Mondays 04:30 UTC (08:30 Mauritius)
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Extra URLs to submit (space or comma separated), e.g. pages whose content changed'
+        required: false
+        type: string
+      force_google:
+        description: 'Re-submit the sitemap to Google even if no new URLs were found'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: search-ping
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      # The previous run's sitemap URL list. Caches are immutable, so each run saves under its own
+      # key and the prefix restores the newest one.
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .search-ping
+          key: search-ping-urls-${{ github.run_id }}
+          restore-keys: search-ping-urls-
+
+      - name: Submit new URLs (IndexNow) and re-submit the sitemap (Google)
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          EXTRA_URLS: ${{ inputs.urls }}
+          FORCE_GOOGLE: ${{ inputs.force_google }}
+        run: >-
+          node scripts/release/search-ping.mjs
+          --origin "${{ vars.PRODUCTION_URL || 'https://bellemaretours.com' }}"
+          --state .search-ping/urls.txt
+          --indexnow-key "${{ vars.INDEXNOW_KEY || 'fcc71142cde549d9ad37a20b08a75e0c' }}"
+          --urls "$EXTRA_URLS"
+          --force-google "${FORCE_GOOGLE:-false}"
+
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: always()
+        with:
+          path: .search-ping
+          key: search-ping-urls-${{ github.run_id }}

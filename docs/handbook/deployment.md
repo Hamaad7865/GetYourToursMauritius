@@ -411,6 +411,17 @@ confusingly.
 
 ---
 
+## Telling search engines about new pages (`search-ping.yml`)
+
+After every successful Release, and every Monday, `.github/workflows/search-ping.yml` diffs the live
+sitemap against the previous run's list and sends the new URLs to IndexNow (Bing, Yandex, …; key file
+`public/fcc71142cde549d9ad37a20b08a75e0c.txt`). If the `GSC_SERVICE_ACCOUNT_JSON` secret exists it also
+re-submits the sitemap to Google through the Search Console API (the service account needs Full
+permission on `sc-domain:bellemaretours.com`). Pages whose _content_ changed are not in the diff: run
+the workflow by hand with their URLs. Google's "Request indexing" button has no API for ordinary pages
+(the Indexing API is JobPosting/BroadcastEvent only), so never wire that API up for tours. It runs
+separately from Release, so it can never block a deploy.
+
 ## Rolling back
 
 **A bad web deploy** — Cloudflare dashboard → Workers & Pages → `<CLOUDFLARE_PAGES_PROJECT>` →
