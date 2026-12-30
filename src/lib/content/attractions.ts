@@ -141,6 +141,15 @@ const ATTRACTION_TITLE_HOOK: Record<string, Record<Locale, string>> = {
     en: 'Mauritius: Swimming & Picnic Guide',
     fr: 'île Maurice : baignade et pique-nique',
   },
+  // Dec 2026: page 1 for "pereybere beach" (#9) and "maconde view point" (#11) with no clicks.
+  'pereybere-beach': {
+    en: 'Mauritius: Swim, Snorkel & Eat',
+    fr: 'île Maurice : baignade, snorkeling, snacks',
+  },
+  'maconde-viewpoint': {
+    en: 'Mauritius: Clifftop Ocean View',
+    fr: 'île Maurice : falaise sur la côte sud',
+  },
 };
 
 export function attractionMetaTitle(p: PlannerPlace, locale: Locale = 'en'): string {
@@ -181,6 +190,8 @@ export interface AttractionExtra {
   body?: string[];
   bestTime?: string;
   tips?: string[];
+  /** Questions searchers really ask about this place, shown first in the FAQ (and its JSON-LD). */
+  faq?: { q: string; a: string }[];
 }
 
 export const ATTRACTION_EXTRA: Record<string, AttractionExtra> = {
@@ -252,6 +263,184 @@ export const ATTRACTION_EXTRA: Record<string, AttractionExtra> = {
       'Closes around 5:30pm.',
     ],
   },
+  // Dec 2026: the places Search Console shows 800–2,500 times a quarter but ranks at #4–#11 behind
+  // longer pages. A one-paragraph template is not enough to win "crystal rock mauritius" or
+  // "mont choisy beach"; these answer what a visitor actually needs before going.
+  'crystal-rock': {
+    body: [
+      'Crystal Rock is a lone, jagged block of white coral rock standing in the shallow lagoon off the south-west coast, between the Le Morne peninsula and Île aux Bénitiers. The water around it is shallow and bright turquoise over white sand, which is why it is one of the most photographed spots in Mauritius.',
+      'There is no road or path to it: you can only get there by boat. Almost every visitor arrives on a speedboat or catamaran trip from the west coast (La Gaulette, Black River or Le Morne) that combines three things in one morning: swimming with the wild dolphins in Tamarin or Black River bay, a stop at Crystal Rock, and lunch or a beach break on Île aux Bénitiers.',
+      'Boats usually anchor a short swim from the rock for a stop long enough to wade around it, take photos and snorkel in the shallows. Our dolphin and Bénitiers trips below include the stop, with hotel pickup on request.',
+    ],
+    bestTime:
+      'Morning, on the same trip as the dolphins: the lagoon is calmest and clearest before the midday wind, and the light on the rock is softer for photos. The west coast is sheltered, so trips run most of the year.',
+    tips: [
+      'You can only reach it by boat. Book a dolphin or Île aux Bénitiers trip that lists the Crystal Rock stop.',
+      'Do not climb the rock: the coral is sharp and fragile, and pieces break off.',
+      'Bring water shoes or reef sandals: the bottom near the rock has coral rubble.',
+      'Bring a waterproof phone pouch; the best photos are taken standing in the water.',
+    ],
+    faq: [
+      {
+        q: 'How do you get to Crystal Rock in Mauritius?',
+        a: 'Only by boat. Speedboats and catamarans leave from the west coast (La Gaulette, Black River and Le Morne) and usually stop at Crystal Rock on a morning trip that also includes swimming with dolphins and Île aux Bénitiers. Belle Mare Tours can book the trip with hotel pickup anywhere on the island.',
+      },
+      {
+        q: 'Can you swim at Crystal Rock?',
+        a: 'Yes. Boats anchor close by and you can swim or wade around the rock in shallow, clear water. Wear water shoes and do not climb on the rock itself.',
+      },
+      {
+        q: 'Is Crystal Rock worth visiting?',
+        a: 'It is a short stop rather than a destination on its own, but it is one of the most striking photo spots in Mauritius and comes included on most dolphin and Île aux Bénitiers boat trips, so it costs nothing extra.',
+      },
+    ],
+  },
+  'anse-la-raie': {
+    body: [
+      'Anse la Raie is a quiet bay on the far north coast, a few minutes’ drive from Cap Malheureux and its red-roofed church. The lagoon is wide, shallow and protected by the reef, and the islands of Coin de Mire (Gunner’s Quoin) and Flat Island sit on the horizon.',
+      'It is best known as one of the main kitesurfing spots of the north: when the trade winds blow, the lagoon fills with kites, and kite schools work from the beach. On calm days it is a peaceful place for a swim and a picnic in the shade of the filao trees, far from the crowds of Grand Baie.',
+      'It fits easily into a day on the north coast with Cap Malheureux, Grand Gaube and Pereybère.',
+    ],
+    bestTime:
+      'For kitesurfing, the windy months from about May to October; for swimming, calm mornings in the summer months (November to April).',
+    tips: [
+      'The water is shallow with patches of seagrass and coral: wear water shoes.',
+      'Beginners should book a lesson with a local kite school rather than learn alone on the reef.',
+      'Bring food and water: there are few shops right on the beach.',
+      'Combine it with Cap Malheureux church, five minutes away.',
+    ],
+    faq: [
+      {
+        q: 'Is Anse la Raie good for swimming?',
+        a: 'Yes, on calm days. The lagoon is shallow and protected by the reef, but the bottom has seagrass and coral, so water shoes help. On windy days the bay is busy with kitesurfers.',
+      },
+      {
+        q: 'When is the best time to kitesurf at Anse la Raie?',
+        a: 'The trade winds are strongest and most reliable from about May to October. Local kite schools on the beach offer lessons and equipment hire.',
+      },
+    ],
+  },
+  'palmar-beach': {
+    body: [
+      'Palmar is a long, quiet public beach on the east coast, a few minutes’ drive from Belle Mare and Trou d’Eau Douce. The sand is white, the lagoon behind the reef is shallow and turquoise, and the casuarina (filao) trees give natural shade right down to the water.',
+      'Because it faces east, it is the place to watch the sunrise over the Indian Ocean. During the week it is often almost empty; at weekends Mauritian families come for picnics, so arrive early if you want a shady spot.',
+      'Palmar is our home coast. It is close to Trou d’Eau Douce, where boats leave for Île aux Cerfs, so a morning swim at Palmar fits easily with a lagoon trip, and pickups from hotels here are quick.',
+    ],
+    bestTime:
+      'Early morning for the sunrise and the calmest water. November to April is warmest and usually calmer; from June to September the east coast gets the trade winds and can be breezy.',
+    tips: [
+      'Seaweed sometimes washes up after windy days; walk a little along the beach for a clearer patch.',
+      'Bring snorkelling gear for the shallows, but stay inside the reef: the current is strong at the passes.',
+      'There are no big beach clubs: bring water and snacks.',
+      'Weekdays are much quieter than weekends.',
+    ],
+    faq: [
+      {
+        q: 'Where is Palmar Beach in Mauritius?',
+        a: 'On the east coast, between the village of Belle Mare and Trou d’Eau Douce. It is about an hour’s drive from the airport and close to the boat departures for Île aux Cerfs.',
+      },
+      {
+        q: 'Is Palmar Beach good for swimming?',
+        a: 'Yes. The lagoon is shallow and protected by the reef, so the water is usually calm. It is breezier from June to September, when the trade winds blow on the east coast.',
+      },
+    ],
+  },
+  'mont-choisy-beach': {
+    body: [
+      'Mont Choisy is one of the longest public beaches in the north-west: a wide curve of white sand between Trou aux Biches and Grand Baie, backed by a large forest of filao trees that gives shade all day.',
+      'The lagoon is calm and shallow, which makes it one of the best family beaches on the island. Swimming areas are marked off from the boats, and the north-west position gives long sunsets over the sea. At weekends and on public holidays it fills with Mauritian families having picnics, music and barbecues; on weekdays it is much quieter.',
+      'Grand Baie, with its restaurants and boat departures to the northern islands, is ten minutes away, so Mont Choisy works well for a lazy morning before a north coast tour.',
+    ],
+    bestTime:
+      'Weekday mornings for space and calm water, or late afternoon for the sunset. The north-west is sheltered from the trade winds, so it is pleasant all year.',
+    tips: [
+      'Swim inside the marked areas: boats and jet skis use the lagoon outside them.',
+      'Arrive early at weekends; the shade under the filao trees goes first.',
+      'Food vans along the road sell snacks and drinks; for cafés and supermarkets, Mont Choisy Le Mall is a short drive away.',
+    ],
+    faq: [
+      {
+        q: 'Is Mont Choisy beach good for swimming?',
+        a: 'Yes, it is one of the calmest lagoons in the north, shallow and sheltered, and good for children. Stay inside the marked swimming zones, because boats use the rest of the lagoon.',
+      },
+      {
+        q: 'Is Mont Choisy beach crowded?',
+        a: 'At weekends and on public holidays it is busy with local families. On weekday mornings it is quiet and there is plenty of space.',
+      },
+    ],
+  },
+  'albion-beach': {
+    body: [
+      'Albion is a small fishing village on the west coast, north of Flic en Flac. Its beach is a short stretch of sand between black basalt rocks, much quieter than the big resort beaches nearby.',
+      'The main reason to come is the Albion lighthouse at Pointe aux Caves: a red-and-white tower on the cliffs above the sea, built in 1910 and still working. From the cliff path you look down on the waves breaking into the caves that give the point its name, and on a clear evening the sun sets straight into the ocean.',
+      'It is an easy stop on a west coast day with Flic en Flac, Port Louis or Casela, or a quiet sunset drive from the hotels of the west.',
+    ],
+    bestTime:
+      'Late afternoon, for the sunset behind the lighthouse. The west coast is the sunniest and driest side of the island all year.',
+    tips: [
+      'The cliffs are unfenced and the rocks are slippery: keep children close and wear proper shoes.',
+      'Swim only on the sandy beach in calm conditions; the sea off the cliffs is rough.',
+      'Bring a torch if you stay after sunset; the path back is dark.',
+    ],
+    faq: [
+      {
+        q: 'Can you visit the Albion lighthouse?',
+        a: 'You can walk around the outside of the lighthouse and along the cliffs freely. The tower itself is only open on certain days, so check locally before you go.',
+      },
+      {
+        q: 'Is Albion beach good for swimming?',
+        a: 'The small sandy beach is fine on calm days, but the coast around it is rocky and the sea off the cliffs is rough. It is better for a walk and the sunset than for a beach day.',
+      },
+    ],
+  },
+  'pereybere-beach': {
+    body: [
+      'Pereybère is a small, sheltered cove between Grand Baie and Cap Malheureux, and one of the most popular public beaches in the north. The water is clear and calm, the bay is protected, and a buoyed area keeps boats away from swimmers.',
+      'The rocks at either end of the beach are good for easy snorkelling, with small reef fish in shallow water. Across the road there are snack bars, food vans, cafés and restaurants, so it is easy to spend a whole day here.',
+      'Because it is small and central, it gets busy at weekends and in the afternoons. Come in the morning, or combine it with a north coast tour that also takes in Cap Malheureux and Grand Baie.',
+    ],
+    bestTime:
+      'Weekday mornings, before the crowds and while the water is calmest. The north is sheltered and pleasant all year.',
+    tips: [
+      'Snorkel around the rocks at each end of the beach; bring a mask and water shoes.',
+      'Parking along the road fills up quickly at weekends.',
+      'Grab lunch across the road: local snacks and seafood are cheap and good.',
+    ],
+    faq: [
+      {
+        q: 'Is Pereybère beach good for snorkelling?',
+        a: 'Yes, for easy snorkelling. The best spots are around the rocks at each end of the cove, in calm and shallow water. For coral reefs and more fish, a boat trip to the northern islands is better.',
+      },
+      {
+        q: 'Where is Pereybère beach?',
+        a: 'On the north coast of Mauritius, between Grand Baie and Cap Malheureux, about five minutes’ drive from Grand Baie.',
+      },
+    ],
+  },
+  'maconde-viewpoint': {
+    body: [
+      'Macondé (often written Maconde) is a rocky headland on the south-west coast road near Baie du Cap. The road bends sharply around it, and a short flight of steps leads to a small lookout at the top of the rock.',
+      'There is no coral reef along this part of the coast, so the Indian Ocean hits the black basalt cliffs directly. From the top you see waves crashing below on one side and the long coast road towards Bel Ombre and Le Morne on the other. It is one of the most dramatic views on the island and it is free.',
+      'Most people stop for 15 to 30 minutes on a south coast drive between Le Morne, Chamarel, Bel Ombre, Gris Gris and La Roche qui Pleure.',
+    ],
+    bestTime:
+      'Any clear day; late afternoon light is beautiful along the south-west coast. On very windy days the spray reaches the steps, so take care.',
+    tips: [
+      'Park in the small lay-by and cross the road carefully: it is a blind bend.',
+      'The steps are steep and the wind is strong at the top; hold on to hats and phones.',
+      'Combine it with Le Morne and Gris Gris on a private south tour.',
+    ],
+    faq: [
+      {
+        q: 'Where is Maconde viewpoint?',
+        a: 'On the south-west coast of Mauritius, on the coastal road near Baie du Cap, between Le Morne and Bel Ombre.',
+      },
+      {
+        q: 'Is there an entrance fee at Macondé viewpoint?',
+        a: 'No. It is a free public viewpoint by the road, with a small parking space and steps to the top.',
+      },
+    ],
+  },
 };
 
 /**
@@ -263,7 +452,7 @@ export const ATTRACTION_EXTRA: Record<string, AttractionExtra> = {
  * not prose, and is not present here.
  */
 export type AttractionTranslation = Partial<Pick<PlannerPlace, 'blurb'>> &
-  Partial<Pick<AttractionExtra, 'body' | 'bestTime' | 'tips'>>;
+  Partial<Pick<AttractionExtra, 'body' | 'bestTime' | 'tips' | 'faq'>>;
 
 /** A place's blurb in the visitor's language, falling back to English when untranslated. Only
  *  `blurb` is ever overlaid — every other field (name, category, coords…) is real-world data. */
@@ -282,8 +471,8 @@ export function localisedAttractionExtra(
   if (!extra) return undefined;
   const entry = ATTRACTIONS_FR[slug];
   const fr =
-    entry && (entry.body || entry.bestTime || entry.tips)
-      ? { body: entry.body, bestTime: entry.bestTime, tips: entry.tips }
+    entry && (entry.body || entry.bestTime || entry.tips || entry.faq)
+      ? { body: entry.body, bestTime: entry.bestTime, tips: entry.tips, faq: entry.faq }
       : undefined;
   return localiseContent(extra, fr, locale);
 }
@@ -366,6 +555,8 @@ export function buildAttractionFaq(
   const regionLabel = locale === 'fr' ? t(p.region) : p.region;
   const duration = formatVisitDuration(p.durationMin, locale);
   const faqs: { q: string; a: string }[] = [
+    // The place's own questions first, when it has hand-written ones.
+    ...(localisedAttractionExtra(p.id, locale)?.faq ?? []),
     {
       q: t('Where is {name}?', { name: p.name }),
       // "Central" has no "side": it read "on the central side of Mauritius".

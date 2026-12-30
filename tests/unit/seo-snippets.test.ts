@@ -75,6 +75,8 @@ describe('attraction meta', () => {
       'roches-noires',
       'albion-beach',
       'mont-choisy-beach',
+      'pereybere-beach',
+      'maconde-viewpoint',
     ]) {
       for (const locale of ['en', 'fr'] as const) {
         const title = attractionMetaTitle(place({ id, name: 'Palmar Beach' }), locale);

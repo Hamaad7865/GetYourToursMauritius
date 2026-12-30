@@ -5,6 +5,7 @@ import { ADDITIONAL_ATTRACTIONS_RAW } from '@/lib/content/_additional-attraction
 import {
   localisedPlace,
   localisedAttractionExtra,
+  buildAttractionFaq,
   ATTRACTION_EXTRA,
 } from '@/lib/content/attractions';
 import { transfers, localisedTransfer, type Transfer } from '@/lib/content/transfers';
@@ -122,9 +123,25 @@ describe('attractions content localisation', () => {
     expect(extraFr!.tips).not.toEqual(extraEn.tips);
   });
 
+  it('puts a place’s own questions first in its FAQ, in the visitor’s language', () => {
+    const rock = ADDITIONAL_ATTRACTIONS_RAW.find((p) => p.id === 'crystal-rock')!;
+    expect(buildAttractionFaq(rock, 'en')[0]!.q).toBe(
+      'How do you get to Crystal Rock in Mauritius?',
+    );
+    expect(buildAttractionFaq(rock, 'fr')[0]!.q).toBe(
+      'Comment aller à Crystal Rock à l’île Maurice ?',
+    );
+    // Every editorial FAQ is translated whole, never half (localiseContent swaps arrays wholesale).
+    for (const [slug, extra] of Object.entries(ATTRACTION_EXTRA)) {
+      if (!extra.faq) continue;
+      expect(localisedAttractionExtra(slug, 'fr')!.faq).toHaveLength(extra.faq.length);
+      expect(localisedAttractionExtra(slug, 'fr')!.faq).not.toEqual(extra.faq);
+    }
+  });
+
   it('returns undefined editorial for a slug with no ATTRACTION_EXTRA entry, in either locale', () => {
-    expect(localisedAttractionExtra('mont-choisy-beach', 'fr')).toBeUndefined();
-    expect(localisedAttractionExtra('mont-choisy-beach', 'en')).toBeUndefined();
+    expect(localisedAttractionExtra('bain-boeuf-beach', 'fr')).toBeUndefined();
+    expect(localisedAttractionExtra('bain-boeuf-beach', 'en')).toBeUndefined();
   });
 
   it('per-field fallback: a translated body with no translated bestTime/tips never renders blank', () => {
